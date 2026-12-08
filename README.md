@@ -1,12 +1,12 @@
 ![image](https://github.com/user-attachments/assets/9cca7be8-736b-4768-8cd6-79cbd008605a)
-# FreeFactoryQT
+# FreeFactoryQt
 <img width="1114" height="776" alt="image" src="https://github.com/user-attachments/assets/3d6c0a31-dd51-446f-aae7-780d08544d23" />
 
 > ⚠️ **Note:** Changelogs: https://github.com/lacojim/FreeFactoryQT/blob/main/CHANGELOG.md
 
 ---
 
-## 🎬 What is FreeFactoryQT?
+## 🎬 What is FreeFactoryQt?
 
 **FreeFactory** is a powerful, user-friendly media conversion system designed for both casual users and broadcast professionals. Originally developed for in-house use at a television station by a broadcast engineer with over 40 years of experience, it has evolved from a collection of shell scripts into a full-featured Python 3 application with a Qt6 interface.
 
