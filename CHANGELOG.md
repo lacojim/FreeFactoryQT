@@ -3,6 +3,121 @@ All notable changes to this project will be documented in this file.
 
 This project loosely follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.79-dev] - 2026-12-07
+
+### Added
+- Added independent input-side Start Offset control to the Timing Controls tab.
+- Added `STARTTIMEOFFSETINPUT` Factory parameter, supporting FFmpeg input-side seeking before the input declaration.
+- Added support for combined input-side and output-side seeking.
+
+### Changed
+- Reorganized the Timing Controls tab to distinguish input-side Start Offset, output-side Start Offset, and Encode Length.
+- Standardized timing control placeholders to `hh:mm:ss[.xxx]`.
+- Updated Factory Summary to recognize all three timing controls.
+- Removed the Custom menu and relocated Add Factory to Stream Table to the Tools menu below Open Factory Tools. Retained the Ctrl+Ins keyboard shortcut.
+
+### Fixed
+- Disabled automatic timing controls when Multi-Output is enabled to prevent FFmpeg processing conflicts.
+
+
+## [1.1.78-dev] - 2026-12-06
+
+### Changed
+- Improved GUI menu font readability while preserving selection highlighting.
+
+### Tested / Notes
+- Investigated premature playback termination in the Create_Amiga_Plasma Internal Factory. Isolated the issue to the FFmpeg `global_sidx` MOV flag.
+- Verified successful playback using `faststart` alone and in combination with `prefer_icc`. No FreeFactory code changes were required.
+
+## [1.1.77-dev] - 2026-12-06
+
+### Fixed
+- **Multi-Output Timing Controls:** Disabled Encode Length and Start Offset whenever Multi-Output is enabled.
+- Updated the command builder to prevent automatic insertion of `-t` and `-ss` when Multi-Output is enabled, avoiding unintended application of timing controls to only the first output.
+- Multi-Output timing must now be specified through Manual Input Options or Manual Output Options.
+- Existing saved timing values are preserved and become available again when Multi-Output is disabled.
+- Updated the GUI status message to reflect these changes.
+- Successfully tested six-channel discrete audio extraction using an input-side duration limit.
+
+## [1.1.76-dev] - 2026-12-06
+
+### Changed
+- **Factory Variable Consolidation:** Integrated `{STEM}` and `{OUTDIR}` into the shared `factory_variables.py` module, bringing the total number of supported Factory variables to 15.
+- Removed the redundant Multi-Output token expansion helper from `core.py`.
+- `{STEM}` resolves to the input filename without its extension, or the Factory name for Internal Factories.
+- `{OUTDIR}` resolves to the configured output directory, including a trailing path separator.
+- Legacy lowercase `{stem}` and `{outdir}` variables are no longer supported. Existing Factories using these variables must be updated to uppercase.
+- Verified command generation and successful Multi-Output rendering.
+- Streaming and Recording variable handling remains under review.
+
+## [1.1.75-dev] - 2026-12-06
+
+### Added
+- **FFplay Integration:** Added a dedicated drag-and-drop media playback area with five selectable viewing modes:
+  - Normal
+  - Waveform
+  - Vectorscope
+  - Histogram
+  - Broadcast Mon
+- Broadcast Monitor mode combines video playback with multiple video analysis scopes.
+- FFplay runs as a detached process, allowing continued use of FreeFactory during playback.
+- Users can cycle through configured video filters and native FFplay visualization modes using the `W` key.
+
+## [1.1.74-dev] - 2026-12-06
+
+### Added
+- **Factory Variables:** Introduced a centralized Factory variable substitution system through the new `factory_variables.py` module.
+- Variable substitution is supported in Manual Input Options, Manual Output Options, Video Filters, and Audio Filters.
+- Initial supported variables:
+  - `{FACTORYNAME}`
+  - `{ENCODELENGTH}`
+  - `{DURATION}`
+  - `{VIDEOWIDTH}`
+  - `{VIDEOHEIGHT}`
+  - `{VIDEOSIZE}`
+  - `{VIDEOFRAMERATE}`
+  - `{TOTALFRAMES}`
+  - `{AUDIOCHANNELS}`
+  - `{AUDIOSAMPLERATE}`
+  - `{OUTPUTDIRECTORY}`
+  - `{DATE}`
+  - `{TIME}`
+- Variables are resolved during command generation without modifying the original Factory data.
+- Variables are evaluated only when referenced, with descriptive error messages for missing or invalid values.
+- Native FFmpeg expressions and unrecognized variable tokens are preserved.
+
+
+## [1.1.73-dev] - 2026-11-29
+- Fixed FFmpeg 9.1 compatibility with the `-thread_queue_size` (TQS) option by relocating it from the input arguments to the output arguments in both the Streaming and Recording command builders. Existing Factory settings are preserved, and no Factory migration is required.
+- Successfully tested both Streaming and Recording under FFmpeg 9.1. Backward compatibility testing with FFmpeg 8.1 and 9.0 is pending.
+
+## [1.1.72-dev] - 2026-11-25
+- Restructured **Factory Summary**. This field now only shows which tabs are used in the creation of the factory. This is designed to help users locate options that may be buried deep in the UI, such as in the Flags Builders.
+- Added a Clear button to the Stream Log window.
+
+## [1.1.71-dev] - 2026-11-24
+
+### Added
+- **Internal Factory Execution:** Implemented support for Factories that generate media without requiring an external input file. Internal Factories can generate procedural video, synthesized audio, test patterns, countdowns, and other media using FFmpeg's internal sources and filters.
+- **CLI Support:** Extended `freefactory run` to execute Internal Factories without an input filename. Supports automatic output filename generation, sequential filename numbering, explicit output filenames, overwrite protection, and dry-run command preview.
+- **Run Internal Factory:** Activated the previously unused Run Internal Factory button in the Factory Builder. Execution uses the shared `factory_operations.py` backend and runs in a background thread to maintain GUI responsiveness.
+- **Internal Factory UI State:** Automatically disables the Batch File Processing tab, Drop Zone, and associated Clear button when an Internal Factory is loaded. Normal widget functionality is restored when switching to a non-Internal Factory.
+- **Command Preview:** Added support for generating and displaying inputless FFmpeg commands.
+- **New Internal Factory:** `Create_Amiga_Plasma` generates an animated, retro Amiga-inspired plasma effect with a synthesized stereo soundtrack, requiring no external media assets.
+
+### Fixed
+- **Conversion Log Paths:** Corrected a longstanding path construction bug in `FreeFactoryConversion.py` that could cause conversion logs to be written outside the configured log directory when processing files located directly beneath the filesystem root.
+- **Batch Queue Protection:** Added safeguards against changing Factories during active batch processing, along with confirmation before clearing pending queue entries when switching Factories.
+
+### Tested / Notes
+- Verified Internal Factory execution through both the GUI and CLI.
+- Verified automatic sequential output filenames and explicit output filename handling.
+- Successfully generated SMPTE HD color bars, countdowns, and procedural audiovisual animations.
+- Verified Internal Factory widget ghosting, Command Preview, and restoration of normal drag-and-drop conversion functionality.
+- Internal Factory execution shares the existing conversion backend rather than introducing a separate processing engine.
+- Batch queue protection requires additional regression testing.
+
+
 ## [1.1.70-dev] - 2026-11-22
 
 ### Added
