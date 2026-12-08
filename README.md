@@ -217,7 +217,8 @@ This can also be started/stopped from within the FreeFactoryQT interface.
 ## 🚀 FactoryTools utility. 
 This allows for Import/Export/Backup Factories as well as Factory Management such as adding or removing Factory keys. Can also check Factory integrity and for multiple Factories sharing the same Notify Folders. It can be launched stand-alone or from within FreeFactoryQT via the menu or hotkey combination (CTRL+T).
 
-<img width="681" height="382" alt="factorytools" src="https://github.com/user-attachments/assets/e19424b4-0375-48ab-85c0-fcac8b224773" />
+<img width="678" height="406" alt="image" src="https://github.com/user-attachments/assets/0637cd44-bd45-46a3-b1ed-d7966137ea88" />
+
 
 
 ---
