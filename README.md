@@ -159,7 +159,8 @@ This feature also allows for creating a report text file so you may see the full
 
 Drag-and-drop and batch conversion make FreeFactoryQT intuitive:
 
-<img width="1100" height="728" alt="image" src="https://github.com/user-attachments/assets/15e3e851-86e0-4740-b4ae-b05916e5e6a1" />
+<img width="1110" height="779" alt="image" src="https://github.com/user-attachments/assets/660c050e-b06b-4ce2-910a-7a9848ad9fa4" />
+
 
 
 Preset-driven FFmpeg configurations for power users and broadcasters:
