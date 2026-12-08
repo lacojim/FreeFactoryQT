@@ -615,9 +615,10 @@ def _numbered_output(path: Path) -> Path:
 
 def run_factory(
     factory_name: str,
-    input_file: str | Path,
+    input_file: str | Path | None = None,
     output_dir: str | Path | None = None,
     *,
+    output_file: str | Path | None = None,
     overwrite: bool = False,
     ask: bool = False,
     no_overwrite: bool = False,
@@ -649,11 +650,19 @@ def run_factory(
     if not factory_path.is_file():
         raise FileNotFoundError(f"Factory not found: {factory_path}")
 
-    source = Path(input_file).expanduser().resolve()
-    if not source.is_file():
-        raise FileNotFoundError(f"Input file not found: {source}")
-
     factory_data = read_factory(factory_path)
+    internal = str(factory_data.get("FACTORYTYPE", "")).strip().lower() == "internal"
+    if internal:
+        if input_file is not None:
+            raise ValueError("Internal factories do not accept an external input file")
+        source = None
+    else:
+        if input_file is None:
+            raise ValueError("An input file is required for non-internal factories")
+        source = Path(input_file).expanduser().resolve()
+        if not source.is_file():
+            raise FileNotFoundError(f"Input file not found: {source}")
+
     if str(factory_data.get("MULTIOUTPUT", "")).lower() in ("true", "yes", "1", "on"):
         raise NotImplementedError("run_factory does not yet support MULTIOUTPUT factories")
     if any(str(factory_data.get(k, "")).lower() in ("true", "yes", "1", "on")
@@ -661,7 +670,19 @@ def run_factory(
         raise NotImplementedError("run_factory does not yet support analysis report destinations")
 
     data = factory_data.copy()
-    if output_dir is not None:
+    if output_file is not None and output_dir is not None:
+        raise ValueError("Choose either output_file or output_dir")
+    # Preserve the existing directory override; for internal factories a new
+    # non-directory -o path is an explicit filename.
+    if internal and output_dir is not None and not Path(output_dir).expanduser().is_dir():
+        output_file, output_dir = output_dir, None
+    explicit = Path(output_file).expanduser().absolute() if output_file is not None else None
+    if explicit is not None:
+        target_dir = explicit.parent.resolve()
+        if not target_dir.is_dir():
+            raise NotADirectoryError(f"Output directory not found: {target_dir}")
+        data["OUTPUTDIRECTORY"] = str(target_dir)
+    elif output_dir is not None:
         target_dir = Path(output_dir).expanduser().resolve()
         if not target_dir.is_dir():
             raise NotADirectoryError(f"Output directory not found: {target_dir}")
@@ -674,13 +695,13 @@ def run_factory(
 
     cfg = ConfigManager()
     core = FreeFactoryCore(cfg)
-    cmd = [str(part) for part in core.build_ffmpeg_command(source, data)]
+    cmd = [str(part) for part in core.build_ffmpeg_command(source, data, factory_name=factory_name)]
     if not cmd or cmd[-1] == "-" or cmd[-1].startswith("-"):
         raise ValueError("Factory did not produce a supported file destination")
-    original = Path(cmd[-1])
+    original = explicit if explicit is not None else Path(cmd[-1])
     if original.parent.resolve() != target_dir:
         raise ValueError("Factory output destination does not match configured output directory")
-    if original.resolve() == source:
+    if source is not None and original.resolve() == source:
         raise ValueError("Refusing to overwrite the input file")
 
     destination = original
@@ -694,7 +715,11 @@ def run_factory(
                 raise RuntimeError("--ask requires an interactive terminal")
             choice = input(f"Output exists: {destination}\nOverwrite? [y/N] ").strip().lower()
             if choice not in ("y", "yes"):
+                if explicit is not None:
+                    raise FileExistsError(f"Output already exists: {destination}")
                 destination = _numbered_output(destination)
+        elif explicit is not None:
+            raise FileExistsError(f"Output already exists: {destination}; use -y or --ask")
         else:
             destination = _numbered_output(destination)
 
@@ -717,7 +742,7 @@ def run_factory(
     from shlex import join as shell_join
 
     with acquire_concurrency_slot(bool(_which_accel(data)), cfg):
-        log_path = build_log_path(ensure_log_dir(), source)
+        log_path = build_log_path(ensure_log_dir(), source if source is not None else destination)
         with log_path.open("a", encoding="utf-8") as log:
             log.write(f"\n==== {_datetime.now().isoformat()} ====\n")
             log.writelines(factory_provenance(factory_path))

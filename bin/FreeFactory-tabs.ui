@@ -6,12 +6,17 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1103</width>
+    <width>1107</width>
     <height>751</height>
    </rect>
   </property>
   <property name="windowTitle">
-   <string>FreeFactory v1.1.2</string>
+   <string>FreeFactoryQt</string>
+  </property>
+  <property name="styleSheet">
+   <string notr="true">QMenu {
+    font-size: 11pt;
+}</string>
   </property>
   <property name="inputMethodHints">
    <set>Qt::InputMethodHint::ImhMultiLine|Qt::InputMethodHint::ImhNoEditMenu</set>
@@ -31,7 +36,7 @@
     </property>
     <property name="font">
      <font>
-      <pointsize>8</pointsize>
+      <pointsize>9</pointsize>
       <bold>false</bold>
      </font>
     </property>
@@ -56,7 +61,7 @@
      </property>
      <property name="font">
       <font>
-       <pointsize>8</pointsize>
+       <pointsize>9</pointsize>
        <italic>false</italic>
        <bold>false</bold>
       </font>
@@ -81,7 +86,7 @@
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -100,7 +105,7 @@
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -157,7 +162,7 @@
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -211,7 +216,7 @@
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -227,7 +232,7 @@
        <property name="geometry">
         <rect>
          <x>10</x>
-         <y>76</y>
+         <y>79</y>
          <width>201</width>
          <height>25</height>
         </rect>
@@ -271,7 +276,7 @@
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -353,14 +358,14 @@
        <property name="geometry">
         <rect>
          <x>10</x>
-         <y>60</y>
+         <y>62</y>
          <width>81</width>
          <height>17</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -383,20 +388,28 @@
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
        </property>
        <property name="toolTip">
-        <string>This button will execute an Internal Factory.
+        <string>Run the currently selected Internal Factory.
 
-Internal Factories are used to create countdowns, colorbars,
-etc. 
+Internal Factories generate media without
+requiring an external input file.
 
-An Internal Factory MUST first be selected or this will do 
-absolutely nothing. The Factory must also be of Factory Type:
-Internal.</string>
+Applications include countdowns, color bars,
+broadcast test signals, procedural animations,
+synthesized music, sound effects, and other
+creative audiovisual content.
+
+Input sources are defined within the Factory
+itself, typically using FFmpeg's internal
+generators and filters.
+
+This button is enabled only when a Factory
+of type &quot;internal&quot; is loaded.</string>
        </property>
        <property name="text">
         <string>Run Internal Factory</string>
@@ -406,14 +419,14 @@ Internal.</string>
        <property name="geometry">
         <rect>
          <x>120</x>
-         <y>58</y>
-         <width>91</width>
+         <y>60</y>
+         <width>101</width>
          <height>20</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -472,7 +485,7 @@ Internal.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -500,7 +513,7 @@ Internal.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -691,7 +704,7 @@ Choosing 'copy' locks most video options (bitrate, size, profile, filters, etc).
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -706,7 +719,7 @@ Choosing 'copy' locks most video options (bitrate, size, profile, filters, etc).
          </property>
          <property name="geometry">
           <rect>
-           <x>210</x>
+           <x>240</x>
            <y>25</y>
            <width>111</width>
            <height>25</height>
@@ -714,7 +727,7 @@ Choosing 'copy' locks most video options (bitrate, size, profile, filters, etc).
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -841,7 +854,7 @@ Audio File Extension. You CANNOT use both.</string>
         <widget class="QLabel" name="l_VideoWrapper">
          <property name="geometry">
           <rect>
-           <x>168</x>
+           <x>190</x>
            <y>28</y>
            <width>41</width>
            <height>17</height>
@@ -849,7 +862,7 @@ Audio File Extension. You CANNOT use both.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -864,7 +877,7 @@ Audio File Extension. You CANNOT use both.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>410</x>
+           <x>440</x>
            <y>85</y>
            <width>91</width>
            <height>25</height>
@@ -872,7 +885,7 @@ Audio File Extension. You CANNOT use both.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -968,7 +981,7 @@ Audio File Extension. You CANNOT use both.</string>
         <widget class="QLabel" name="l_VideoFrameRate">
          <property name="geometry">
           <rect>
-           <x>340</x>
+           <x>370</x>
            <y>88</y>
            <width>71</width>
            <height>20</height>
@@ -976,7 +989,7 @@ Audio File Extension. You CANNOT use both.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -999,7 +1012,7 @@ Audio File Extension. You CANNOT use both.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1203,7 +1216,7 @@ Audio File Extension. You CANNOT use both.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1226,7 +1239,7 @@ Audio File Extension. You CANNOT use both.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1346,7 +1359,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1361,7 +1374,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="geometry">
           <rect>
-           <x>410</x>
+           <x>440</x>
            <y>25</y>
            <width>91</width>
            <height>25</height>
@@ -1369,7 +1382,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1415,7 +1428,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
         <widget class="QLabel" name="l_VideoAspect">
          <property name="geometry">
           <rect>
-           <x>340</x>
+           <x>370</x>
            <y>28</y>
            <width>41</width>
            <height>17</height>
@@ -1423,7 +1436,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1435,7 +1448,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
         <widget class="QComboBox" name="VideoPixFormat">
          <property name="geometry">
           <rect>
-           <x>210</x>
+           <x>240</x>
            <y>85</y>
            <width>111</width>
            <height>25</height>
@@ -1443,7 +1456,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1523,7 +1536,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
         <widget class="QLabel" name="l_VideoPixFormat">
          <property name="geometry">
           <rect>
-           <x>168</x>
+           <x>190</x>
            <y>91</y>
            <width>51</width>
            <height>16</height>
@@ -1531,7 +1544,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1543,7 +1556,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
         <widget class="QLabel" name="l_VideoProfile">
          <property name="geometry">
           <rect>
-           <x>168</x>
+           <x>190</x>
            <y>58</y>
            <width>41</width>
            <height>17</height>
@@ -1551,7 +1564,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1566,7 +1579,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="geometry">
           <rect>
-           <x>210</x>
+           <x>240</x>
            <y>55</y>
            <width>111</width>
            <height>25</height>
@@ -1574,7 +1587,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1663,7 +1676,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="geometry">
           <rect>
-           <x>410</x>
+           <x>440</x>
            <y>55</y>
            <width>91</width>
            <height>25</height>
@@ -1671,7 +1684,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1797,7 +1810,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
         <widget class="QLabel" name="l_VideoProfileLevel">
          <property name="geometry">
           <rect>
-           <x>340</x>
+           <x>370</x>
            <y>58</y>
            <width>71</width>
            <height>17</height>
@@ -1805,7 +1818,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1825,7 +1838,7 @@ You can also manually add extra options after the rate such as minrate 50M maxra
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1835,6 +1848,9 @@ You can also manually add extra options after the rate such as minrate 50M maxra
 to the chosen bitrate.
 Usually only needed for professional codecs.</string>
          </property>
+         <property name="layoutDirection">
+          <enum>Qt::LayoutDirection::RightToLeft</enum>
+         </property>
          <property name="text">
           <string> Lock Bitrate</string>
          </property>
@@ -1842,7 +1858,7 @@ Usually only needed for professional codecs.</string>
         <widget class="QLineEdit" name="VideoStreamID">
          <property name="geometry">
           <rect>
-           <x>570</x>
+           <x>610</x>
            <y>85</y>
            <width>111</width>
            <height>25</height>
@@ -1850,7 +1866,7 @@ Usually only needed for professional codecs.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1865,7 +1881,7 @@ Usually only needed for professional codecs.</string>
         <widget class="QLabel" name="l_VideoStreamID">
          <property name="geometry">
           <rect>
-           <x>520</x>
+           <x>550</x>
            <y>88</y>
            <width>51</width>
            <height>17</height>
@@ -1873,7 +1889,7 @@ Usually only needed for professional codecs.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -1897,7 +1913,7 @@ Usually only needed for professional codecs.</string>
          <property name="font">
           <font>
            <family>Sans Serif</family>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2009,7 +2025,7 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2024,7 +2040,7 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>570</x>
+           <x>610</x>
            <y>25</y>
            <width>111</width>
            <height>25</height>
@@ -2032,7 +2048,7 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2153,7 +2169,7 @@ Hover to see full content. Also see FFmpeg help.</string>
         <widget class="QLabel" name="l_VideoPreset">
          <property name="geometry">
           <rect>
-           <x>520</x>
+           <x>550</x>
            <y>28</y>
            <width>41</width>
            <height>20</height>
@@ -2161,7 +2177,7 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2173,7 +2189,7 @@ Hover to see full content. Also see FFmpeg help.</string>
         <widget class="QCheckBox" name="checkForceCFR">
          <property name="geometry">
           <rect>
-           <x>341</x>
+           <x>420</x>
            <y>110</y>
            <width>111</width>
            <height>20</height>
@@ -2181,7 +2197,7 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2190,6 +2206,9 @@ Hover to see full content. Also see FFmpeg help.</string>
           <string>Convert Variable Frame Rate (VFR) to Constant Frame Rate (CFR).
 Ensures strict frame pacing by duplicating or dropping frames as needed.
 - Adds -fps_mode:v cfr to the command line.</string>
+         </property>
+         <property name="layoutDirection">
+          <enum>Qt::LayoutDirection::RightToLeft</enum>
          </property>
          <property name="text">
           <string>Lock Frame Rate</string>
@@ -2201,7 +2220,7 @@ Ensures strict frame pacing by duplicating or dropping frames as needed.
          </property>
          <property name="geometry">
           <rect>
-           <x>570</x>
+           <x>610</x>
            <y>55</y>
            <width>111</width>
            <height>25</height>
@@ -2209,7 +2228,7 @@ Ensures strict frame pacing by duplicating or dropping frames as needed.
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2363,7 +2382,7 @@ Other Tags:
          </property>
          <property name="geometry">
           <rect>
-           <x>520</x>
+           <x>550</x>
            <y>58</y>
            <width>41</width>
            <height>17</height>
@@ -2371,7 +2390,7 @@ Other Tags:
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2389,15 +2408,15 @@ Other Tags:
          </property>
          <property name="geometry">
           <rect>
-           <x>120</x>
+           <x>130</x>
            <y>135</y>
-           <width>81</width>
+           <width>91</width>
            <height>17</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2412,7 +2431,7 @@ Other Tags:
          </property>
          <property name="geometry">
           <rect>
-           <x>200</x>
+           <x>220</x>
            <y>131</y>
            <width>111</width>
            <height>25</height>
@@ -2420,7 +2439,7 @@ Other Tags:
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2493,15 +2512,15 @@ More may be added later</string>
         <widget class="QCheckBox" name="checkShowVideoAnalysisReport">
          <property name="geometry">
           <rect>
-           <x>319</x>
+           <x>360</x>
            <y>133</y>
-           <width>131</width>
+           <width>151</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2522,7 +2541,7 @@ Analysis Only: Media file will not be rendered when checked.</string>
           <rect>
            <x>10</x>
            <y>134</y>
-           <width>101</width>
+           <width>111</width>
            <height>20</height>
           </rect>
          </property>
@@ -2592,7 +2611,7 @@ Analysis Only: Media file will not be rendered when checked.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>true</bold>
           </font>
@@ -2612,15 +2631,15 @@ adjustments during the actual rendering.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>700</x>
-           <y>30</y>
+           <x>730</x>
+           <y>28</y>
            <width>21</width>
            <height>16</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2638,15 +2657,15 @@ adjustments during the actual rendering.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>728</x>
-           <y>27</y>
+           <x>760</x>
+           <y>25</y>
            <width>41</width>
            <height>21</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2701,7 +2720,7 @@ Notes:
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -2726,7 +2745,7 @@ Notes:
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2833,7 +2852,7 @@ Choosing 'copy' locks most audio options (bitrate, sample rate, channels, filter
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2853,7 +2872,7 @@ Choosing 'copy' locks most audio options (bitrate, sample rate, channels, filter
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2876,7 +2895,7 @@ Choosing 'copy' locks most audio options (bitrate, sample rate, channels, filter
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -2976,13 +2995,13 @@ ie. aac, mp3, ogg, etc</string>
           <rect>
            <x>160</x>
            <y>29</y>
-           <width>61</width>
+           <width>71</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3005,7 +3024,7 @@ ie. aac, mp3, ogg, etc</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3099,7 +3118,7 @@ ie. aac, mp3, ogg, etc</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3122,7 +3141,7 @@ ie. aac, mp3, ogg, etc</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3212,7 +3231,7 @@ Do NOT use with video streams.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3276,7 +3295,7 @@ Do NOT use with video streams.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3296,7 +3315,7 @@ Do NOT use with video streams.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3319,7 +3338,7 @@ Do NOT use with video streams.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3339,7 +3358,7 @@ Do NOT use with video streams.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3363,7 +3382,7 @@ Do NOT use with video streams.</string>
          <property name="font">
           <font>
            <family>Sans Serif</family>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3525,15 +3544,15 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>120</x>
+           <x>130</x>
            <y>135</y>
-           <width>81</width>
+           <width>91</width>
            <height>17</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3548,7 +3567,7 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>200</x>
+           <x>220</x>
            <y>131</y>
            <width>111</width>
            <height>25</height>
@@ -3556,7 +3575,7 @@ Hover to see full content. Also see FFmpeg help.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3594,15 +3613,15 @@ More may be added later</string>
         <widget class="QCheckBox" name="checkShowAudioAnalysisReport">
          <property name="geometry">
           <rect>
-           <x>320</x>
+           <x>360</x>
            <y>133</y>
-           <width>131</width>
+           <width>141</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3623,7 +3642,7 @@ Analysis Only: Media file will not be rendered when checked.</string>
           <rect>
            <x>11</x>
            <y>134</y>
-           <width>101</width>
+           <width>111</width>
            <height>20</height>
           </rect>
          </property>
@@ -3693,7 +3712,7 @@ Analysis Only: Media file will not be rendered when checked.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>true</bold>
           </font>
@@ -3721,7 +3740,7 @@ adjustments to parameters such as loudnorm, TP and LRA.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3747,7 +3766,7 @@ adjustments to parameters such as loudnorm, TP and LRA.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3856,7 +3875,7 @@ DTS         dtsc        DTS core</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -3878,7 +3897,7 @@ DTS         dtsc        DTS core</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3898,7 +3917,7 @@ DTS         dtsc        DTS core</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3921,7 +3940,7 @@ DTS         dtsc        DTS core</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -3972,7 +3991,7 @@ This should match the Video Encoding Frame Rate</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>92</x>
+           <x>97</x>
            <y>18</y>
            <width>151</width>
            <height>25</height>
@@ -3980,7 +3999,7 @@ This should match the Video Encoding Frame Rate</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -4079,7 +4098,7 @@ and -c:s is not used in CMD.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -4109,7 +4128,7 @@ FFmpeg 8.x required.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -4141,7 +4160,7 @@ FFmpeg 8.x required.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -4158,13 +4177,13 @@ FFmpeg 8.x required.</string>
           <rect>
            <x>10</x>
            <y>44</y>
-           <width>451</width>
+           <width>511</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -4184,7 +4203,7 @@ Supported by mpeg2video, H.264 and HEVC video codecs.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>316</x>
+           <x>325</x>
            <y>18</y>
            <width>71</width>
            <height>25</height>
@@ -4192,7 +4211,7 @@ Supported by mpeg2video, H.264 and HEVC video codecs.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -4210,7 +4229,7 @@ Supported by mpeg2video, H.264 and HEVC video codecs.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>256</x>
+           <x>265</x>
            <y>22</y>
            <width>51</width>
            <height>17</height>
@@ -4218,7 +4237,7 @@ Supported by mpeg2video, H.264 and HEVC video codecs.</string>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -4273,7 +4292,7 @@ Supported by mpeg2video, H.264 and HEVC video codecs.</string>
           <widget class="QComboBox" name="FrameStrategy">
            <property name="geometry">
             <rect>
-             <x>490</x>
+             <x>514</x>
              <y>16</y>
              <width>51</width>
              <height>25</height>
@@ -4282,7 +4301,7 @@ Supported by mpeg2video, H.264 and HEVC video codecs.</string>
            <property name="font">
             <font>
              <family>Sans Serif</family>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4319,7 +4338,7 @@ Range and Defaults are codec dependent.</string>
           <widget class="QLabel" name="l_VideoGroupPicSize">
            <property name="geometry">
             <rect>
-             <x>306</x>
+             <x>320</x>
              <y>20</y>
              <width>51</width>
              <height>17</height>
@@ -4327,7 +4346,7 @@ Range and Defaults are codec dependent.</string>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4339,15 +4358,15 @@ Range and Defaults are codec dependent.</string>
           <widget class="QLabel" name="l_FrameStrategy">
            <property name="geometry">
             <rect>
-             <x>406</x>
+             <x>420</x>
              <y>19</y>
-             <width>81</width>
+             <width>91</width>
              <height>17</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4362,7 +4381,7 @@ Range and Defaults are codec dependent.</string>
            </property>
            <property name="geometry">
             <rect>
-             <x>82</x>
+             <x>100</x>
              <y>16</y>
              <width>101</width>
              <height>25</height>
@@ -4371,7 +4390,7 @@ Range and Defaults are codec dependent.</string>
            <property name="font">
             <font>
              <family>Sans Serif</family>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4429,7 +4448,7 @@ For advanced/broadcast workflows only.
           <widget class="QLabel" name="l_VideoBFrames">
            <property name="geometry">
             <rect>
-             <x>200</x>
+             <x>220</x>
              <y>19</y>
              <width>51</width>
              <height>17</height>
@@ -4437,7 +4456,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4449,7 +4468,7 @@ For advanced/broadcast workflows only.
           <widget class="QLineEdit" name="VideoBFrames">
            <property name="geometry">
             <rect>
-             <x>260</x>
+             <x>280</x>
              <y>16</y>
              <width>31</width>
              <height>25</height>
@@ -4457,7 +4476,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4471,13 +4490,13 @@ For advanced/broadcast workflows only.
             <rect>
              <x>10</x>
              <y>20</y>
-             <width>71</width>
+             <width>81</width>
              <height>17</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4489,7 +4508,7 @@ For advanced/broadcast workflows only.
           <widget class="QLineEdit" name="VideoGroupPicSize">
            <property name="geometry">
             <rect>
-             <x>360</x>
+             <x>374</x>
              <y>16</y>
              <width>31</width>
              <height>25</height>
@@ -4497,7 +4516,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4517,7 +4536,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>true</italic>
              <bold>true</bold>
             </font>
@@ -4546,7 +4565,7 @@ For advanced/broadcast workflows only.
           </property>
           <property name="font">
            <font>
-            <pointsize>8</pointsize>
+            <pointsize>9</pointsize>
             <italic>false</italic>
             <bold>true</bold>
            </font>
@@ -4557,15 +4576,15 @@ For advanced/broadcast workflows only.
           <widget class="QLabel" name="l_ColorPrimaries">
            <property name="geometry">
             <rect>
-             <x>240</x>
+             <x>268</x>
              <y>60</y>
-             <width>81</width>
+             <width>91</width>
              <height>16</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4577,7 +4596,7 @@ For advanced/broadcast workflows only.
           <widget class="QComboBox" name="ColorPrimaries">
            <property name="geometry">
             <rect>
-             <x>370</x>
+             <x>410</x>
              <y>57</y>
              <width>101</width>
              <height>22</height>
@@ -4585,7 +4604,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4680,7 +4699,7 @@ For advanced/broadcast workflows only.
           <widget class="QComboBox" name="ColorRange">
            <property name="geometry">
             <rect>
-             <x>100</x>
+             <x>130</x>
              <y>57</y>
              <width>121</width>
              <height>22</height>
@@ -4688,7 +4707,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4766,7 +4785,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4778,7 +4797,7 @@ For advanced/broadcast workflows only.
           <widget class="QComboBox" name="ColorSpace">
            <property name="geometry">
             <rect>
-             <x>100</x>
+             <x>130</x>
              <y>24</y>
              <width>121</width>
              <height>22</height>
@@ -4786,7 +4805,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4913,13 +4932,13 @@ For advanced/broadcast workflows only.
             <rect>
              <x>10</x>
              <y>60</y>
-             <width>61</width>
+             <width>71</width>
              <height>16</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -4931,7 +4950,7 @@ For advanced/broadcast workflows only.
           <widget class="QComboBox" name="ColorTRC">
            <property name="geometry">
             <rect>
-             <x>100</x>
+             <x>130</x>
              <y>87</y>
              <width>121</width>
              <height>22</height>
@@ -4939,7 +4958,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5032,13 +5051,13 @@ For advanced/broadcast workflows only.
             <rect>
              <x>10</x>
              <y>27</y>
-             <width>61</width>
+             <width>71</width>
              <height>16</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5050,15 +5069,15 @@ For advanced/broadcast workflows only.
           <widget class="QLabel" name="l_ColorSampleLocation">
            <property name="geometry">
             <rect>
-             <x>240</x>
+             <x>268</x>
              <y>27</y>
-             <width>131</width>
+             <width>151</width>
              <height>16</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5070,7 +5089,7 @@ For advanced/broadcast workflows only.
           <widget class="QComboBox" name="ColorSampleLocation">
            <property name="geometry">
             <rect>
-             <x>370</x>
+             <x>410</x>
              <y>24</y>
              <width>101</width>
              <height>22</height>
@@ -5078,7 +5097,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5145,7 +5164,7 @@ For advanced/broadcast workflows only.
           </property>
           <property name="font">
            <font>
-            <pointsize>8</pointsize>
+            <pointsize>9</pointsize>
             <italic>false</italic>
             <bold>true</bold>
            </font>
@@ -5173,7 +5192,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5189,7 +5208,7 @@ For advanced/broadcast workflows only.
           <widget class="Line" name="line">
            <property name="geometry">
             <rect>
-             <x>418</x>
+             <x>444</x>
              <y>18</y>
              <width>20</width>
              <height>41</height>
@@ -5205,7 +5224,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="geometry">
             <rect>
-             <x>335</x>
+             <x>360</x>
              <y>27</y>
              <width>81</width>
              <height>22</height>
@@ -5213,7 +5232,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5234,7 +5253,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="geometry">
             <rect>
-             <x>285</x>
+             <x>310</x>
              <y>30</y>
              <width>41</width>
              <height>16</height>
@@ -5242,7 +5261,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5257,7 +5276,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="geometry">
             <rect>
-             <x>195</x>
+             <x>210</x>
              <y>27</y>
              <width>81</width>
              <height>22</height>
@@ -5265,7 +5284,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5289,13 +5308,13 @@ For advanced/broadcast workflows only.
             <rect>
              <x>100</x>
              <y>30</y>
-             <width>91</width>
+             <width>111</width>
              <height>16</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5323,7 +5342,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="geometry">
             <rect>
-             <x>443</x>
+             <x>465</x>
              <y>30</y>
              <width>21</width>
              <height>20</height>
@@ -5331,7 +5350,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5346,7 +5365,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="geometry">
             <rect>
-             <x>675</x>
+             <x>720</x>
              <y>30</y>
              <width>31</width>
              <height>16</height>
@@ -5354,7 +5373,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5369,7 +5388,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="geometry">
             <rect>
-             <x>565</x>
+             <x>610</x>
              <y>30</y>
              <width>31</width>
              <height>16</height>
@@ -5377,7 +5396,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5389,7 +5408,7 @@ For advanced/broadcast workflows only.
           <widget class="Line" name="line_3">
            <property name="geometry">
             <rect>
-             <x>540</x>
+             <x>570</x>
              <y>28</y>
              <width>20</width>
              <height>21</height>
@@ -5402,7 +5421,7 @@ For advanced/broadcast workflows only.
           <widget class="QLineEdit" name="lineEdit_DC">
            <property name="geometry">
             <rect>
-             <x>470</x>
+             <x>492</x>
              <y>27</y>
              <width>41</width>
              <height>22</height>
@@ -5410,7 +5429,7 @@ For advanced/broadcast workflows only.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5437,7 +5456,7 @@ Recommended:
           <widget class="QLineEdit" name="lineEdit_Qmin">
            <property name="geometry">
             <rect>
-             <x>600</x>
+             <x>645</x>
              <y>27</y>
              <width>41</width>
              <height>22</height>
@@ -5445,7 +5464,7 @@ Recommended:
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5457,7 +5476,7 @@ Recommended:
           <widget class="QLineEdit" name="lineEdit_Qmax">
            <property name="geometry">
             <rect>
-             <x>716</x>
+             <x>761</x>
              <y>27</y>
              <width>41</width>
              <height>22</height>
@@ -5465,7 +5484,7 @@ Recommended:
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5483,7 +5502,7 @@ Recommended:
            <rect>
             <x>10</x>
             <y>9</y>
-            <width>481</width>
+            <width>591</width>
             <height>71</height>
            </rect>
           </property>
@@ -5493,7 +5512,7 @@ Recommended:
           <widget class="QLabel" name="l_SignalStandard">
            <property name="geometry">
             <rect>
-             <x>170</x>
+             <x>190</x>
              <y>20</y>
              <width>81</width>
              <height>16</height>
@@ -5501,7 +5520,7 @@ Recommended:
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5513,7 +5532,7 @@ Recommended:
           <widget class="QComboBox" name="SignalStandard">
            <property name="geometry">
             <rect>
-             <x>160</x>
+             <x>180</x>
              <y>36</y>
              <width>101</width>
              <height>22</height>
@@ -5521,7 +5540,7 @@ Recommended:
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5587,15 +5606,15 @@ For mxf.
           <widget class="QLabel" name="l_SeqDispExt">
            <property name="geometry">
             <rect>
-             <x>284</x>
+             <x>330</x>
              <y>19</y>
-             <width>71</width>
+             <width>81</width>
              <height>16</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5607,15 +5626,15 @@ For mxf.
           <widget class="QLabel" name="l_FieldOrder">
            <property name="geometry">
             <rect>
-             <x>395</x>
+             <x>465</x>
              <y>20</y>
-             <width>61</width>
+             <width>71</width>
              <height>16</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5629,13 +5648,13 @@ For mxf.
             <rect>
              <x>26</x>
              <y>23</y>
-             <width>91</width>
+             <width>111</width>
              <height>20</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5650,7 +5669,7 @@ For mxf.
           <widget class="QComboBox" name="FieldOrder">
            <property name="geometry">
             <rect>
-             <x>380</x>
+             <x>450</x>
              <y>36</y>
              <width>91</width>
              <height>22</height>
@@ -5658,7 +5677,7 @@ For mxf.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5705,13 +5724,13 @@ For mxf.
             <rect>
              <x>26</x>
              <y>39</y>
-             <width>111</width>
+             <width>121</width>
              <height>20</height>
             </rect>
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5726,7 +5745,7 @@ For mxf.
           <widget class="QComboBox" name="SeqDispExt">
            <property name="geometry">
             <rect>
-             <x>280</x>
+             <x>326</x>
              <y>36</y>
              <width>77</width>
              <height>22</height>
@@ -5734,7 +5753,7 @@ For mxf.
            </property>
            <property name="font">
             <font>
-             <pointsize>8</pointsize>
+             <pointsize>9</pointsize>
              <italic>false</italic>
              <bold>false</bold>
             </font>
@@ -5806,7 +5825,7 @@ mpeg2video</string>
             </property>
             <property name="font">
              <font>
-              <pointsize>8</pointsize>
+              <pointsize>9</pointsize>
               <italic>false</italic>
               <bold>true</bold>
              </font>
@@ -5845,7 +5864,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -5865,7 +5884,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -5888,7 +5907,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -5911,7 +5930,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -5934,7 +5953,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -5957,7 +5976,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -5980,7 +5999,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6003,7 +6022,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6026,7 +6045,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6049,7 +6068,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6072,7 +6091,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6095,7 +6114,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6118,7 +6137,7 @@ These are low-level encoder switches. Use only when required by your workflow.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6135,13 +6154,13 @@ These are low-level encoder switches. Use only when required by your workflow.
               <rect>
                <x>340</x>
                <y>40</y>
-               <width>41</width>
+               <width>51</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6158,13 +6177,13 @@ These are low-level encoder switches. Use only when required by your workflow.
               <rect>
                <x>190</x>
                <y>60</y>
-               <width>91</width>
+               <width>111</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6211,7 +6230,7 @@ These are low-level encoder switches. Use only when required by your workflow.
             </property>
             <property name="font">
              <font>
-              <pointsize>8</pointsize>
+              <pointsize>9</pointsize>
               <italic>false</italic>
               <bold>true</bold>
              </font>
@@ -6249,7 +6268,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6269,7 +6288,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6292,7 +6311,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6315,7 +6334,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6338,7 +6357,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6361,7 +6380,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6384,7 +6403,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6407,7 +6426,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6430,7 +6449,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6447,13 +6466,13 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
               <rect>
                <x>10</x>
                <y>40</y>
-               <width>111</width>
+               <width>121</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6496,7 +6515,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6528,7 +6547,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
             </property>
             <property name="font">
              <font>
-              <pointsize>8</pointsize>
+              <pointsize>9</pointsize>
               <italic>false</italic>
               <bold>true</bold>
              </font>
@@ -6558,7 +6577,7 @@ Checked items are collected into MOVFLAGS as +tokens.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6578,7 +6597,7 @@ Checked items are collected into MOVFLAGS as +tokens.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6601,7 +6620,7 @@ Checked items are collected into MOVFLAGS as +tokens.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6625,7 +6644,7 @@ Checked items are collected into MOVFLAGS as +tokens.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6649,7 +6668,7 @@ or until the first fragment flush.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6672,7 +6691,7 @@ or until the first fragment flush.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6695,7 +6714,7 @@ or until the first fragment flush.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6718,7 +6737,7 @@ or until the first fragment flush.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6741,7 +6760,7 @@ or until the first fragment flush.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6778,13 +6797,13 @@ or until the first fragment flush.</string>
               <rect>
                <x>684</x>
                <y>20</y>
-               <width>111</width>
+               <width>131</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6807,7 +6826,7 @@ or until the first fragment flush.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6831,7 +6850,7 @@ to non-fragmented at the end.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6854,7 +6873,7 @@ to non-fragmented at the end.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6877,7 +6896,7 @@ to non-fragmented at the end.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6900,7 +6919,7 @@ to non-fragmented at the end.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6924,7 +6943,7 @@ exists in stream packet side data.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6941,13 +6960,13 @@ exists in stream packet side data.</string>
               <rect>
                <x>484</x>
                <y>60</y>
-               <width>71</width>
+               <width>81</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6964,13 +6983,13 @@ exists in stream packet side data.</string>
               <rect>
                <x>250</x>
                <y>20</y>
-               <width>111</width>
+               <width>121</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -6987,13 +7006,13 @@ exists in stream packet side data.</string>
               <rect>
                <x>250</x>
                <y>40</y>
-               <width>91</width>
+               <width>101</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7010,13 +7029,13 @@ exists in stream packet side data.</string>
               <rect>
                <x>361</x>
                <y>40</y>
-               <width>121</width>
+               <width>131</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7039,7 +7058,7 @@ exists in stream packet side data.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7062,7 +7081,7 @@ exists in stream packet side data.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7079,13 +7098,13 @@ exists in stream packet side data.</string>
               <rect>
                <x>684</x>
                <y>60</y>
-               <width>91</width>
+               <width>111</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7102,13 +7121,13 @@ exists in stream packet side data.</string>
               <rect>
                <x>684</x>
                <y>40</y>
-               <width>121</width>
+               <width>131</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7131,7 +7150,7 @@ exists in stream packet side data.</string>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7163,7 +7182,7 @@ exists in stream packet side data.</string>
             </property>
             <property name="font">
              <font>
-              <pointsize>8</pointsize>
+              <pointsize>9</pointsize>
               <italic>false</italic>
               <bold>true</bold>
              </font>
@@ -7201,7 +7220,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7221,7 +7240,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7244,7 +7263,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7261,13 +7280,13 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
               <rect>
                <x>150</x>
                <y>20</y>
-               <width>91</width>
+               <width>101</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7284,13 +7303,13 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
               <rect>
                <x>250</x>
                <y>20</y>
-               <width>81</width>
+               <width>71</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7307,13 +7326,13 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
               <rect>
                <x>250</x>
                <y>40</y>
-               <width>61</width>
+               <width>71</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7336,7 +7355,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7359,7 +7378,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7382,7 +7401,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7425,7 +7444,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7448,7 +7467,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7471,7 +7490,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7488,13 +7507,13 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
               <rect>
                <x>250</x>
                <y>60</y>
-               <width>61</width>
+               <width>71</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7527,7 +7546,7 @@ This needs nofillin too.</string>
             </property>
             <property name="font">
              <font>
-              <pointsize>8</pointsize>
+              <pointsize>9</pointsize>
               <italic>false</italic>
               <bold>true</bold>
              </font>
@@ -7563,7 +7582,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7583,7 +7602,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7601,13 +7620,13 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
               <rect>
                <x>100</x>
                <y>20</y>
-               <width>51</width>
+               <width>61</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7631,7 +7650,7 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7648,13 +7667,13 @@ Specialized/auxiliary flags. These are rarely needed for typical encodes.
               <rect>
                <x>10</x>
                <y>40</y>
-               <width>71</width>
+               <width>81</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7699,7 +7718,7 @@ and legacy MPEG workflows where variable GOPs may cause compatibility issues.</s
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7718,13 +7737,13 @@ Can improve quality at the expense of slower encoding. Intended for advanced use
               <rect>
                <x>100</x>
                <y>60</y>
-               <width>71</width>
+               <width>61</width>
                <height>20</height>
               </rect>
              </property>
              <property name="font">
               <font>
-               <pointsize>8</pointsize>
+               <pointsize>9</pointsize>
                <italic>false</italic>
                <bold>false</bold>
               </font>
@@ -7757,7 +7776,7 @@ Mainly useful for experimentation; rarely needed for normal encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -7799,7 +7818,7 @@ Mainly useful for experimentation; rarely needed for normal encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -7819,7 +7838,7 @@ Mainly useful for experimentation; rarely needed for normal encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -7839,7 +7858,7 @@ Mainly useful for experimentation; rarely needed for normal encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -7858,16 +7877,24 @@ background service encoding.</string>
        <rect>
         <x>238</x>
         <y>654</y>
-        <width>101</width>
+        <width>121</width>
         <height>16</height>
        </rect>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
-        <bold>false</bold>
+        <bold>true</bold>
        </font>
+      </property>
+      <property name="toolTip">
+       <string>Factory Summary: 
+Some settings can be buried deep within tabs. This gives 
+you a guide as to which tabs contain settings being used in the
+loaded factory.
+
+Clicking on the hyperlinks will take you to that tab. </string>
       </property>
       <property name="text">
        <string>Factory Summary:</string>
@@ -7876,11 +7903,19 @@ background service encoding.</string>
      <widget class="QLabel" name="FactorySummary">
       <property name="geometry">
        <rect>
-        <x>350</x>
-        <y>650</y>
-        <width>721</width>
+        <x>365</x>
+        <y>652</y>
+        <width>711</width>
         <height>20</height>
        </rect>
+      </property>
+      <property name="toolTip">
+       <string>Factory Summary: 
+Some settings can be buried deep within tabs. This gives 
+you a guide as to which tabs contain settings being used in the
+loaded factory.
+
+Clicking on the hyperlinks will take you to that tab. </string>
       </property>
       <property name="text">
        <string/>
@@ -7897,7 +7932,7 @@ background service encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -7940,7 +7975,7 @@ This field is not used for drag and drop encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -7997,9 +8032,9 @@ This field is not used for drag and drop encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>9</pointsize>
+        <pointsize>10</pointsize>
         <italic>false</italic>
-        <bold>true</bold>
+        <bold>false</bold>
        </font>
       </property>
       <property name="toolTip">
@@ -8061,9 +8096,9 @@ This field is not used for drag and drop encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>9</pointsize>
+        <pointsize>10</pointsize>
         <italic>false</italic>
-        <bold>true</bold>
+        <bold>false</bold>
        </font>
       </property>
       <property name="toolTip">
@@ -8131,9 +8166,9 @@ This field is not used for drag and drop encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>9</pointsize>
+        <pointsize>10</pointsize>
         <italic>false</italic>
-        <bold>true</bold>
+        <bold>false</bold>
        </font>
       </property>
       <property name="toolTip">
@@ -8201,9 +8236,9 @@ This field is not used for drag and drop encoding.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>9</pointsize>
+        <pointsize>10</pointsize>
         <italic>false</italic>
-        <bold>true</bold>
+        <bold>false</bold>
        </font>
       </property>
       <property name="toolTip">
@@ -8278,25 +8313,25 @@ This field is not used for drag and drop encoding.</string>
        <rect>
         <x>238</x>
         <y>625</y>
-        <width>81</width>
+        <width>61</width>
         <height>17</height>
        </rect>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
       </property>
       <property name="text">
-       <string>Command Line</string>
+       <string>Cmd Line:</string>
       </property>
      </widget>
      <widget class="QPushButton" name="PreviewCommand">
       <property name="geometry">
        <rect>
-        <x>318</x>
+        <x>297</x>
         <y>622</y>
         <width>61</width>
         <height>25</height>
@@ -8350,9 +8385,9 @@ The input and output filenames are generic.</string>
      <widget class="QLineEdit" name="PreviewCommandLine">
       <property name="geometry">
        <rect>
-        <x>414</x>
+        <x>394</x>
         <y>622</y>
-        <width>661</width>
+        <width>681</width>
         <height>25</height>
        </rect>
       </property>
@@ -8392,7 +8427,7 @@ substituted with real paths when the job runs.</string>
      <widget class="QToolButton" name="clearPreviewButton">
       <property name="geometry">
        <rect>
-        <x>383</x>
+        <x>363</x>
         <y>622</y>
         <width>28</width>
         <height>25</height>
@@ -8430,7 +8465,7 @@ substituted with real paths when the job runs.</string>
          <rect>
           <x>252</x>
           <y>20</y>
-          <width>571</width>
+          <width>431</width>
           <height>161</height>
          </rect>
         </property>
@@ -8476,7 +8511,7 @@ substituted with real paths when the job runs.</string>
 or Factory Testing</string>
         </property>
         <property name="placeholderText">
-         <string>Drop Media File Here.</string>
+         <string>Drop Files Here to Convert.</string>
         </property>
        </widget>
        <widget class="QGroupBox" name="groupBox_2">
@@ -8484,13 +8519,13 @@ or Factory Testing</string>
          <rect>
           <x>10</x>
           <y>80</y>
-          <width>211</width>
+          <width>231</width>
           <height>51</height>
          </rect>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -8506,13 +8541,13 @@ or Factory Testing</string>
           <rect>
            <x>120</x>
            <y>30</y>
-           <width>91</width>
+           <width>101</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -8529,13 +8564,13 @@ or Factory Testing</string>
           <rect>
            <x>10</x>
            <y>14</y>
-           <width>91</width>
+           <width>101</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -8552,13 +8587,13 @@ or Factory Testing</string>
           <rect>
            <x>10</x>
            <y>30</y>
-           <width>81</width>
+           <width>91</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -8575,13 +8610,13 @@ or Factory Testing</string>
           <rect>
            <x>120</x>
            <y>14</y>
-           <width>91</width>
+           <width>101</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -8605,7 +8640,7 @@ or Factory Testing</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -8623,13 +8658,13 @@ Uses loaded factory.</string>
          <rect>
           <x>10</x>
           <y>10</y>
-          <width>211</width>
+          <width>231</width>
           <height>61</height>
          </rect>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -8648,13 +8683,13 @@ Uses loaded factory.</string>
           <rect>
            <x>7</x>
            <y>31</y>
-           <width>111</width>
+           <width>121</width>
            <height>20</height>
           </rect>
          </property>
          <property name="font">
           <font>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -8669,7 +8704,7 @@ Uses loaded factory.</string>
          </property>
          <property name="geometry">
           <rect>
-           <x>116</x>
+           <x>130</x>
            <y>28</y>
            <width>91</width>
            <height>25</height>
@@ -8678,7 +8713,7 @@ Uses loaded factory.</string>
          <property name="font">
           <font>
            <family>Sans Serif</family>
-           <pointsize>8</pointsize>
+           <pointsize>9</pointsize>
            <italic>false</italic>
            <bold>false</bold>
           </font>
@@ -8921,7 +8956,7 @@ FFmpeg command string.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -8933,6 +8968,207 @@ Multi-Output is local encode only and not supported by FreeFactory service.</str
         </property>
         <property name="text">
          <string>Enable Multi-Output</string>
+        </property>
+       </widget>
+       <widget class="DropTextEdit" name="dropZoneFFplay">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
+        <property name="geometry">
+         <rect>
+          <x>700</x>
+          <y>20</y>
+          <width>121</width>
+          <height>111</height>
+         </rect>
+        </property>
+        <property name="palette">
+         <palette>
+          <active>
+           <colorrole role="Base">
+            <brush brushstyle="SolidPattern">
+             <color alpha="255">
+              <red>255</red>
+              <green>255</green>
+              <blue>172</blue>
+             </color>
+            </brush>
+           </colorrole>
+          </active>
+          <inactive>
+           <colorrole role="Base">
+            <brush brushstyle="SolidPattern">
+             <color alpha="255">
+              <red>255</red>
+              <green>255</green>
+              <blue>172</blue>
+             </color>
+            </brush>
+           </colorrole>
+          </inactive>
+          <disabled>
+           <colorrole role="Base">
+            <brush brushstyle="SolidPattern">
+             <color alpha="255">
+              <red>237</red>
+              <green>236</green>
+              <blue>235</blue>
+             </color>
+            </brush>
+           </colorrole>
+          </disabled>
+         </palette>
+        </property>
+        <property name="toolTip">
+         <string>Drop Media Files Here to View with FFplay.</string>
+        </property>
+        <property name="readOnly">
+         <bool>false</bool>
+        </property>
+        <property name="plainText">
+         <string/>
+        </property>
+        <property name="placeholderText">
+         <string notr="true">Drop Files Here to Play with FFplay.   W - Cycle Modes</string>
+        </property>
+       </widget>
+       <widget class="QLabel" name="l_DirectMediaConvert_2">
+        <property name="geometry">
+         <rect>
+          <x>700</x>
+          <y>2</y>
+          <width>111</width>
+          <height>16</height>
+         </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>9</pointsize>
+          <italic>false</italic>
+          <bold>true</bold>
+         </font>
+        </property>
+        <property name="toolTip">
+         <string>Convert media files on the fly. 
+Uses loaded factory.</string>
+        </property>
+        <property name="text">
+         <string>FFPlay Preview</string>
+        </property>
+       </widget>
+       <widget class="QCheckBox" name="checkBox">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+        <property name="geometry">
+         <rect>
+          <x>777</x>
+          <y>163</y>
+          <width>51</width>
+          <height>19</height>
+         </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>9</pointsize>
+         </font>
+        </property>
+        <property name="text">
+         <string>Loop</string>
+        </property>
+       </widget>
+       <widget class="QCheckBox" name="checkBox_2">
+        <property name="enabled">
+         <bool>false</bool>
+        </property>
+        <property name="geometry">
+         <rect>
+          <x>700</x>
+          <y>163</y>
+          <width>81</width>
+          <height>19</height>
+         </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>9</pointsize>
+         </font>
+        </property>
+        <property name="text">
+         <string>Auto Play</string>
+        </property>
+       </widget>
+       <widget class="QComboBox" name="FFPlayOptions">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
+        <property name="geometry">
+         <rect>
+          <x>700</x>
+          <y>136</y>
+          <width>121</width>
+          <height>25</height>
+         </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>9</pointsize>
+          <italic>false</italic>
+          <bold>false</bold>
+         </font>
+        </property>
+        <property name="toolTip">
+         <string>Selects the FFplay playback mode.
+
+Use the W key to change modes too
+during playback.</string>
+        </property>
+        <property name="editable">
+         <bool>false</bool>
+        </property>
+        <property name="currentIndex">
+         <number>0</number>
+        </property>
+        <property name="placeholderText">
+         <string/>
+        </property>
+        <item>
+         <property name="text">
+          <string>Normal</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Waveform</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Vectorscope</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Histogram</string>
+         </property>
+        </item>
+        <item>
+         <property name="text">
+          <string>Broadcast Mon</string>
+         </property>
+        </item>
+       </widget>
+       <widget class="Line" name="line_12">
+        <property name="geometry">
+         <rect>
+          <x>682</x>
+          <y>-1</y>
+          <width>20</width>
+          <height>181</height>
+         </rect>
+        </property>
+        <property name="orientation">
+         <enum>Qt::Orientation::Vertical</enum>
         </property>
        </widget>
       </widget>
@@ -8951,7 +9187,7 @@ Multi-Output is local encode only and not supported by FreeFactory service.</str
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -8974,7 +9210,7 @@ Multi-Output is local encode only and not supported by FreeFactory service.</str
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9010,15 +9246,15 @@ Multi-Output is local encode only and not supported by FreeFactory service.</str
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>true</italic>
-          <bold>true</bold>
+          <bold>false</bold>
          </font>
         </property>
         <property name="text">
          <string>Manual Options: Allows FFmpeg arguments not provided by the UI. An entire factory can be configured using only Manual Options if desired.
 
-Important: If you define -i and/or -f flag here, FreeFactory will ignore ALL automatic input generation.</string>
+Important: If you define the -f flag here, FreeFactory will ignore ALL automatic input generation. If Factory type is internal, -i is accepted. </string>
         </property>
         <property name="wordWrap">
          <bool>true</bool>
@@ -9073,9 +9309,14 @@ the final output file (-f / filename) and are not otherwise available through th
          <rect>
           <x>20</x>
           <y>130</y>
-          <width>101</width>
+          <width>111</width>
           <height>19</height>
          </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>9</pointsize>
+         </font>
         </property>
         <property name="toolTip">
          <string>GOP Timecode
@@ -9098,15 +9339,15 @@ Adds -gop_timecode to the command line.</string>
        <widget class="QLabel" name="l_TimeCodeStart">
         <property name="geometry">
          <rect>
-          <x>190</x>
+          <x>200</x>
           <y>101</y>
-          <width>81</width>
+          <width>91</width>
           <height>17</height>
          </rect>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9126,7 +9367,7 @@ Adds -gop_timecode to the command line.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9138,7 +9379,7 @@ Adds -gop_timecode to the command line.</string>
        <widget class="QLineEdit" name="TimeCodeStart">
         <property name="geometry">
          <rect>
-          <x>270</x>
+          <x>290</x>
           <y>97</y>
           <width>81</width>
           <height>25</height>
@@ -9146,7 +9387,7 @@ Adds -gop_timecode to the command line.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9170,7 +9411,7 @@ This field is also shared with GOP Timecode.</string>
        <widget class="QComboBox" name="TimeCodeMode">
         <property name="geometry">
          <rect>
-          <x>104</x>
+          <x>110</x>
           <y>97</y>
           <width>71</width>
           <height>25</height>
@@ -9179,7 +9420,7 @@ This field is also shared with GOP Timecode.</string>
         <property name="font">
          <font>
           <family>Sans Serif</family>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9226,7 +9467,7 @@ Adds -timecode flag to the command line.</string>
        <widget class="QLineEdit" name="EncodeLength">
         <property name="geometry">
          <rect>
-          <x>240</x>
+          <x>580</x>
           <y>22</y>
           <width>101</width>
           <height>25</height>
@@ -9234,7 +9475,7 @@ Adds -timecode flag to the command line.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9247,25 +9488,28 @@ Adds -timecode flag to the command line.</string>
         </property>
        </widget>
        <widget class="QLineEdit" name="VideoStartTimeOffset">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
         <property name="geometry">
          <rect>
-          <x>80</x>
+          <x>344</x>
           <y>22</y>
-          <width>71</width>
+          <width>101</width>
           <height>25</height>
          </rect>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
         </property>
         <property name="toolTip">
-         <string>Start Position Offset: Decodes but discards input until the timestamps reach position.
-Value in seconds. Adds the -ss flag to the commandline.
-If you need this on Input (which is more efficient), use Manual Input Opts below.</string>
+         <string>Start Offset (OUT): Decode and discard 
+material until the specified offset 
+(-ss after -i).</string>
         </property>
         <property name="inputMethodHints">
          <set>Qt::InputMethodHint::ImhNone</set>
@@ -9277,21 +9521,24 @@ If you need this on Input (which is more efficient), use Manual Input Opts below
          <number>8</number>
         </property>
         <property name="placeholderText">
-         <string>hh:mm:ss</string>
+         <string>hh:mm:ss[.xxx]</string>
         </property>
        </widget>
        <widget class="QLabel" name="l_VideoStartTimeOffset">
+        <property name="enabled">
+         <bool>true</bool>
+        </property>
         <property name="geometry">
          <rect>
-          <x>16</x>
+          <x>240</x>
           <y>26</y>
-          <width>61</width>
+          <width>101</width>
           <height>17</height>
          </rect>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9302,13 +9549,13 @@ Value in seconds. Adds the -ss flag to the commandline.
 If you need this on Input (which is more efficient), use Manual Input Opts below.</string>
         </property>
         <property name="text">
-         <string>Start Offset</string>
+         <string>Start Offset (OUT)</string>
         </property>
        </widget>
        <widget class="QLabel" name="l_EncodeLength">
         <property name="geometry">
          <rect>
-          <x>160</x>
+          <x>490</x>
           <y>27</y>
           <width>91</width>
           <height>16</height>
@@ -9316,7 +9563,7 @@ If you need this on Input (which is more efficient), use Manual Input Opts below
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9346,13 +9593,13 @@ If you need this on Input (which is more efficient), use Manual Input Opts below
          <rect>
           <x>10</x>
           <y>2</y>
-          <width>91</width>
+          <width>101</width>
           <height>16</height>
          </rect>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -9372,13 +9619,84 @@ If you need this on Input (which is more efficient), use Manual Input Opts below
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
         </property>
         <property name="text">
          <string>Timecode</string>
+        </property>
+       </widget>
+       <widget class="Line" name="line_13">
+        <property name="geometry">
+         <rect>
+          <x>470</x>
+          <y>4</y>
+          <width>3</width>
+          <height>61</height>
+         </rect>
+        </property>
+        <property name="orientation">
+         <enum>Qt::Orientation::Vertical</enum>
+        </property>
+       </widget>
+       <widget class="QLabel" name="l_VideoStartTimeOffsetInput">
+        <property name="geometry">
+         <rect>
+          <x>20</x>
+          <y>24</y>
+          <width>91</width>
+          <height>17</height>
+         </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>9</pointsize>
+          <italic>false</italic>
+          <bold>false</bold>
+         </font>
+        </property>
+        <property name="toolTip">
+         <string>Start Position Offset: Decodes but discards input until the timestamps reach position.
+Value in seconds. Adds the -ss flag to the commandline.
+If you need this on Input (which is more efficient), use Manual Input Opts below.</string>
+        </property>
+        <property name="text">
+         <string>Start Offset (IN)</string>
+        </property>
+       </widget>
+       <widget class="QLineEdit" name="VideoStartTimeOffsetInput">
+        <property name="geometry">
+         <rect>
+          <x>113</x>
+          <y>20</y>
+          <width>101</width>
+          <height>25</height>
+         </rect>
+        </property>
+        <property name="font">
+         <font>
+          <pointsize>9</pointsize>
+          <italic>false</italic>
+          <bold>false</bold>
+         </font>
+        </property>
+        <property name="toolTip">
+         <string>Start Offset (IN): Seek within the input
+before processing (-ss before -i).</string>
+        </property>
+        <property name="inputMethodHints">
+         <set>Qt::InputMethodHint::ImhNone</set>
+        </property>
+        <property name="text">
+         <string/>
+        </property>
+        <property name="maxLength">
+         <number>8</number>
+        </property>
+        <property name="placeholderText">
+         <string>hh:mm:ss[.xxx]</string>
         </property>
        </widget>
       </widget>
@@ -9397,7 +9715,7 @@ If you need this on Input (which is more efficient), use Manual Input Opts below
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9426,7 +9744,7 @@ direct encoding.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9456,7 +9774,7 @@ Direct Encoding is unaffected.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -9477,13 +9795,13 @@ This is only valid when using the FreeFactory Service.</string>
          <rect>
           <x>10</x>
           <y>20</y>
-          <width>171</width>
+          <width>191</width>
           <height>16</height>
          </rect>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -9503,7 +9821,7 @@ This is only valid when using the FreeFactory Service.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>true</bold>
          </font>
@@ -9559,7 +9877,7 @@ This is only valid when using the FreeFactory Service.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -9572,13 +9890,13 @@ This is only valid when using the FreeFactory Service.</string>
         <rect>
          <x>407</x>
          <y>81</y>
-         <width>61</width>
+         <width>71</width>
          <height>16</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9598,7 +9916,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9618,7 +9936,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9630,7 +9948,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QLineEdit" name="streamKey">
        <property name="geometry">
         <rect>
-         <x>470</x>
+         <x>480</x>
          <y>78</y>
          <width>191</width>
          <height>22</height>
@@ -9638,7 +9956,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9658,7 +9976,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9678,7 +9996,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9690,7 +10008,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QComboBox" name="ForceFormatInputVideo">
        <property name="geometry">
         <rect>
-         <x>150</x>
+         <x>160</x>
          <y>20</y>
          <width>161</width>
          <height>22</height>
@@ -9698,7 +10016,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9753,7 +10071,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QComboBox" name="ForceFormatInputAudio">
        <property name="geometry">
         <rect>
-         <x>150</x>
+         <x>160</x>
          <y>49</y>
          <width>161</width>
          <height>22</height>
@@ -9761,7 +10079,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9808,13 +10126,13 @@ This is only valid when using the FreeFactory Service.</string>
         <rect>
          <x>340</x>
          <y>24</y>
-         <width>101</width>
+         <width>111</width>
          <height>16</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9826,7 +10144,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QLineEdit" name="streamInputVideo">
        <property name="geometry">
         <rect>
-         <x>440</x>
+         <x>460</x>
          <y>20</y>
          <width>251</width>
          <height>22</height>
@@ -9834,7 +10152,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9846,7 +10164,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QLineEdit" name="streamInputAudio">
        <property name="geometry">
         <rect>
-         <x>440</x>
+         <x>460</x>
          <y>49</y>
          <width>251</width>
          <height>22</height>
@@ -9854,7 +10172,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9868,13 +10186,13 @@ This is only valid when using the FreeFactory Service.</string>
         <rect>
          <x>340</x>
          <y>53</y>
-         <width>101</width>
+         <width>111</width>
          <height>16</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9886,7 +10204,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QComboBox" name="streamAuthMode">
        <property name="geometry">
         <rect>
-         <x>849</x>
+         <x>860</x>
          <y>20</y>
          <width>161</width>
          <height>22</height>
@@ -9894,7 +10212,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9949,13 +10267,13 @@ This is only valid when using the FreeFactory Service.</string>
         <rect>
          <x>749</x>
          <y>24</y>
-         <width>101</width>
+         <width>111</width>
          <height>16</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9969,13 +10287,13 @@ This is only valid when using the FreeFactory Service.</string>
         <rect>
          <x>749</x>
          <y>53</y>
-         <width>101</width>
+         <width>111</width>
          <height>16</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -9987,7 +10305,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QLineEdit" name="streamUsername">
        <property name="geometry">
         <rect>
-         <x>849</x>
+         <x>860</x>
          <y>49</y>
          <width>161</width>
          <height>22</height>
@@ -9995,7 +10313,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10010,7 +10328,7 @@ This is only valid when using the FreeFactory Service.</string>
       <widget class="QLineEdit" name="streamPassword">
        <property name="geometry">
         <rect>
-         <x>849</x>
+         <x>860</x>
          <y>78</y>
          <width>161</width>
          <height>22</height>
@@ -10018,7 +10336,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10050,7 +10368,7 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10070,14 +10388,15 @@ This is only valid when using the FreeFactory Service.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
        </property>
        <property name="toolTip">
-        <string>Add -thread_queue_size to each input (video/audio) to 
-smooth live capture. Default: 512.</string>
+        <string>Sets the maximum number of queued packets per stream on the output muxer (-thread_queue_size). 
+
+Input-side queue sizing is no longer supported in FFmpeg 9.1 and later.</string>
        </property>
        <property name="text">
         <string>Include thread_queue_size</string>
@@ -10091,13 +10410,13 @@ smooth live capture. Default: 512.</string>
         <rect>
          <x>500</x>
          <y>110</y>
-         <width>111</width>
+         <width>131</width>
          <height>20</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10114,13 +10433,13 @@ smooth live capture. Default: 512.</string>
         <rect>
          <x>260</x>
          <y>110</y>
-         <width>211</width>
+         <width>231</width>
          <height>20</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10147,7 +10466,7 @@ smooth live capture. Default: 512.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10189,7 +10508,7 @@ smooth live capture. Default: 512.</string>
       <widget class="QToolButton" name="AddVideoStreamFile">
        <property name="geometry">
         <rect>
-         <x>690</x>
+         <x>710</x>
          <y>20</y>
          <width>28</width>
          <height>22</height>
@@ -10207,13 +10526,13 @@ smooth live capture. Default: 512.</string>
         <rect>
          <x>660</x>
          <y>110</y>
-         <width>141</width>
+         <width>151</width>
          <height>20</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10229,7 +10548,7 @@ Should be on when streaming files</string>
       <widget class="QToolButton" name="AddAudioStreamFile">
        <property name="geometry">
         <rect>
-         <x>690</x>
+         <x>710</x>
          <y>49</y>
          <width>28</width>
          <height>22</height>
@@ -10250,13 +10569,13 @@ Should be on when streaming files</string>
         <rect>
          <x>840</x>
          <y>110</y>
-         <width>131</width>
+         <width>141</width>
          <height>20</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10275,7 +10594,7 @@ Should be on when streaming files</string>
       </property>
       <property name="geometry">
        <rect>
-        <x>860</x>
+        <x>870</x>
         <y>30</y>
         <width>161</width>
         <height>22</height>
@@ -10283,7 +10602,7 @@ Should be on when streaming files</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -10360,7 +10679,7 @@ Should be on when streaming files</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -10380,7 +10699,7 @@ Should be on when streaming files</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -10392,7 +10711,7 @@ Should be on when streaming files</string>
      <widget class="QComboBox" name="streamFactorySelect">
       <property name="geometry">
        <rect>
-        <x>524</x>
+        <x>543</x>
         <y>30</y>
         <width>231</width>
         <height>22</height>
@@ -10400,7 +10719,7 @@ Should be on when streaming files</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -10446,7 +10765,7 @@ Should be on when streaming files</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -10487,7 +10806,7 @@ When Off, all widgets below are inaccessible.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -10507,7 +10826,7 @@ When Off, all widgets below are inaccessible.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -10518,9 +10837,9 @@ When Off, all widgets below are inaccessible.</string>
       <widget class="QPushButton" name="StopStream">
        <property name="geometry">
         <rect>
-         <x>330</x>
+         <x>340</x>
          <y>180</y>
-         <width>80</width>
+         <width>97</width>
          <height>21</height>
         </rect>
        </property>
@@ -10563,7 +10882,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10575,7 +10894,7 @@ When Off, all widgets below are inaccessible.</string>
       <widget class="QPushButton" name="StopAllStreams">
        <property name="geometry">
         <rect>
-         <x>560</x>
+         <x>577</x>
          <y>180</y>
          <width>101</width>
          <height>21</height>
@@ -10620,7 +10939,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10677,7 +10996,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10703,7 +11022,7 @@ When Off, all widgets below are inaccessible.</string>
         <rect>
          <x>10</x>
          <y>180</y>
-         <width>91</width>
+         <width>97</width>
          <height>21</height>
         </rect>
        </property>
@@ -10746,7 +11065,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10760,7 +11079,7 @@ When Off, all widgets below are inaccessible.</string>
         <rect>
          <x>110</x>
          <y>180</y>
-         <width>91</width>
+         <width>97</width>
          <height>21</height>
         </rect>
        </property>
@@ -10803,7 +11122,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10817,7 +11136,7 @@ When Off, all widgets below are inaccessible.</string>
         <rect>
          <x>240</x>
          <y>180</y>
-         <width>80</width>
+         <width>97</width>
          <height>21</height>
         </rect>
        </property>
@@ -10860,7 +11179,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10872,7 +11191,7 @@ When Off, all widgets below are inaccessible.</string>
       <widget class="QPushButton" name="StartAllStreams">
        <property name="geometry">
         <rect>
-         <x>450</x>
+         <x>467</x>
          <y>180</y>
          <width>101</width>
          <height>21</height>
@@ -10917,7 +11236,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -10937,7 +11256,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>true</bold>
         </font>
@@ -10957,7 +11276,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>true</bold>
         </font>
@@ -11014,7 +11333,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11023,7 +11342,7 @@ When Off, all widgets below are inaccessible.</string>
       <widget class="Line" name="line_8">
        <property name="geometry">
         <rect>
-         <x>213</x>
+         <x>215</x>
          <y>175</y>
          <width>16</width>
          <height>31</height>
@@ -11036,7 +11355,7 @@ When Off, all widgets below are inaccessible.</string>
       <widget class="Line" name="line_11">
        <property name="geometry">
         <rect>
-         <x>423</x>
+         <x>443</x>
          <y>176</y>
          <width>16</width>
          <height>31</height>
@@ -11044,6 +11363,26 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="orientation">
         <enum>Qt::Orientation::Vertical</enum>
+       </property>
+      </widget>
+      <widget class="QToolButton" name="clearStreamLogButton">
+       <property name="geometry">
+        <rect>
+         <x>10</x>
+         <y>300</y>
+         <width>28</width>
+         <height>21</height>
+        </rect>
+       </property>
+       <property name="toolTip">
+        <string>Clear Streaming Table</string>
+       </property>
+       <property name="text">
+        <string/>
+       </property>
+       <property name="icon">
+        <iconset>
+         <normaloff>../Pics/Broom.png</normaloff>../Pics/Broom.png</iconset>
        </property>
       </widget>
      </widget>
@@ -11058,7 +11397,7 @@ When Off, all widgets below are inaccessible.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -11093,7 +11432,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11116,7 +11455,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11136,7 +11475,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11159,7 +11498,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11179,7 +11518,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11199,7 +11538,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11219,7 +11558,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11242,7 +11581,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11265,7 +11604,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11288,7 +11627,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11490,7 +11829,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>true</bold>
         </font>
@@ -11510,7 +11849,7 @@ When Off, all widgets below are inaccessible.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>true</italic>
          <bold>true</bold>
         </font>
@@ -11616,7 +11955,7 @@ or Factory Testing</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -11636,7 +11975,7 @@ or Factory Testing</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>false</bold>
        </font>
@@ -11676,7 +12015,7 @@ or Factory Testing</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -11695,7 +12034,7 @@ or Factory Testing</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11715,7 +12054,7 @@ or Factory Testing</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11738,7 +12077,7 @@ or Factory Testing</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11765,7 +12104,7 @@ or Factory Testing</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -11784,7 +12123,7 @@ or Factory Testing</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11804,13 +12143,13 @@ or Factory Testing</string>
         <rect>
          <x>10</x>
          <y>20</y>
-         <width>81</width>
+         <width>91</width>
          <height>17</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11827,13 +12166,13 @@ or Factory Testing</string>
         <rect>
          <x>10</x>
          <y>106</y>
-         <width>71</width>
+         <width>81</width>
          <height>22</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11853,7 +12192,7 @@ or Factory Testing</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11892,7 +12231,7 @@ or Factory Testing</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11917,7 +12256,7 @@ or Factory Testing</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -11952,7 +12291,7 @@ or Factory Testing</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -11975,7 +12314,7 @@ or Factory Testing</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -11998,7 +12337,7 @@ or Factory Testing</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12026,7 +12365,7 @@ This can be higher if using Quadro H/W.</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12053,7 +12392,7 @@ will process in parallel (1 = safest).</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12085,7 +12424,7 @@ will process in parallel (1 = safest).</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12108,7 +12447,7 @@ will process in parallel (1 = safest).</string>
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12141,7 +12480,7 @@ Takes effect for new jobs; running jobs are not interrupted.
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12164,7 +12503,7 @@ Takes effect for new jobs; running jobs are not interrupted.
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12187,7 +12526,7 @@ Takes effect for new jobs; running jobs are not interrupted.
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12210,7 +12549,7 @@ Takes effect for new jobs; running jobs are not interrupted.
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12233,7 +12572,7 @@ Takes effect for new jobs; running jobs are not interrupted.
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -12305,7 +12644,7 @@ Takes effect for new jobs; running jobs are not interrupted.
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12317,15 +12656,15 @@ Takes effect for new jobs; running jobs are not interrupted.
       <widget class="QLineEdit" name="DefaultOutputPath">
        <property name="geometry">
         <rect>
-         <x>120</x>
+         <x>130</x>
          <y>135</y>
-         <width>321</width>
+         <width>311</width>
          <height>25</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12351,7 +12690,7 @@ Takes effect for new jobs; running jobs are not interrupted.
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12363,15 +12702,15 @@ Takes effect for new jobs; running jobs are not interrupted.
       <widget class="QLineEdit" name="PathtoFFmpegGlobal">
        <property name="geometry">
         <rect>
-         <x>120</x>
+         <x>130</x>
          <y>165</y>
-         <width>351</width>
+         <width>341</width>
          <height>25</height>
         </rect>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12425,7 +12764,7 @@ to this tab. This includes adding Notify folders.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -12487,7 +12826,7 @@ with those changes. </string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12509,7 +12848,7 @@ Save Global Settings after making changes to update the service configuration.</
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12521,7 +12860,7 @@ Save Global Settings after making changes to update the service configuration.</
       <widget class="QPushButton" name="RemoveNotifyFolders">
        <property name="geometry">
         <rect>
-         <x>110</x>
+         <x>120</x>
          <y>100</y>
          <width>141</width>
          <height>23</height>
@@ -12529,7 +12868,7 @@ Save Global Settings after making changes to update the service configuration.</
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12545,7 +12884,7 @@ Be sure to Save Global after.</string>
       <widget class="QToolButton" name="buttonAddNotifyDir">
        <property name="geometry">
         <rect>
-         <x>70</x>
+         <x>74</x>
          <y>100</y>
          <width>28</width>
          <height>22</height>
@@ -12571,7 +12910,7 @@ Be sure to Save Global after.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -12627,7 +12966,7 @@ Be sure to Save Global after.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12647,7 +12986,7 @@ Be sure to Save Global after.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12670,7 +13009,7 @@ Be sure to Save Global after.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12693,7 +13032,7 @@ Be sure to Save Global after.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12716,7 +13055,7 @@ Be sure to Save Global after.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12739,7 +13078,7 @@ Be sure to Save Global after.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12782,7 +13121,7 @@ Be sure to Save Global after.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>true</italic>
          <bold>true</bold>
         </font>
@@ -12810,7 +13149,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12830,7 +13169,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12851,7 +13190,7 @@ Right-click to refresh service mode.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -12870,7 +13209,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12893,7 +13232,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12916,7 +13255,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12936,7 +13275,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12956,7 +13295,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12976,7 +13315,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -12996,7 +13335,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -13022,7 +13361,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -13048,7 +13387,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -13074,7 +13413,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -13115,7 +13454,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -13141,7 +13480,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -13202,7 +13541,7 @@ Right-click to refresh service mode.</string>
       </property>
       <property name="font">
        <font>
-        <pointsize>8</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -13221,7 +13560,7 @@ Right-click to refresh service mode.</string>
        </property>
        <property name="font">
         <font>
-         <pointsize>8</pointsize>
+         <pointsize>9</pointsize>
          <italic>false</italic>
          <bold>false</bold>
         </font>
@@ -13277,7 +13616,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13297,7 +13636,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13317,7 +13656,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13337,7 +13676,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13357,7 +13696,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13377,7 +13716,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13397,7 +13736,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13417,7 +13756,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13437,7 +13776,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13473,7 +13812,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13493,7 +13832,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13513,7 +13852,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13533,7 +13872,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13553,7 +13892,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13573,7 +13912,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13593,7 +13932,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13613,7 +13952,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13633,7 +13972,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13653,7 +13992,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13673,7 +14012,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13693,7 +14032,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
         </property>
         <property name="font">
          <font>
-          <pointsize>8</pointsize>
+          <pointsize>9</pointsize>
           <italic>false</italic>
           <bold>false</bold>
          </font>
@@ -13736,7 +14075,7 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
       </property>
       <property name="font">
        <font>
-        <pointsize>10</pointsize>
+        <pointsize>9</pointsize>
         <italic>false</italic>
         <bold>true</bold>
        </font>
@@ -13757,13 +14096,13 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
     <rect>
      <x>0</x>
      <y>0</y>
-     <width>1103</width>
-     <height>19</height>
+     <width>1107</width>
+     <height>21</height>
     </rect>
    </property>
    <property name="font">
     <font>
-     <pointsize>10</pointsize>
+     <pointsize>11</pointsize>
     </font>
    </property>
    <widget class="QMenu" name="menuFile">
@@ -13778,18 +14117,19 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
    <widget class="QMenu" name="menuTools">
     <property name="font">
      <font>
-      <pointsize>10</pointsize>
+      <pointsize>11</pointsize>
      </font>
     </property>
     <property name="title">
      <string>Tools</string>
     </property>
     <addaction name="actionOpenFactoryTools"/>
+    <addaction name="actionAddFactorytoStreamTable"/>
    </widget>
    <widget class="QMenu" name="menuHelp">
     <property name="font">
      <font>
-      <pointsize>10</pointsize>
+      <pointsize>11</pointsize>
      </font>
     </property>
     <property name="title">
@@ -13801,15 +14141,8 @@ To use this tab efficiently, use one of the All buttons to find the codec, filte
     <addaction name="actionAboutGPL"/>
     <addaction name="actionAboutFreeFactory"/>
    </widget>
-   <widget class="QMenu" name="menuCustom">
-    <property name="title">
-     <string>Custom</string>
-    </property>
-    <addaction name="actionAddFactorytoStreamTable"/>
-   </widget>
    <addaction name="menuFile"/>
    <addaction name="menuTools"/>
-   <addaction name="menuCustom"/>
    <addaction name="menuHelp"/>
   </widget>
   <action name="actionNew_Factory">

@@ -212,7 +212,11 @@ def factory_provenance(factory_path: Optional[Path]) -> List[str]:
         ]
 
 def build_log_path(log_dir: Path, input_file: Path) -> Path:
-    safe_parent = "_".join(input_file.parent.parts[-2:]) if len(input_file.parent.parts) >= 2 else input_file.parent.name
+    parent_parts = [
+        part for part in input_file.parent.parts
+        if part != input_file.anchor
+    ]
+    safe_parent = "_".join(parent_parts[-2:])
     return log_dir / f"{safe_parent}__{input_file.name}.log"
 
 

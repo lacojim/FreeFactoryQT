@@ -29,9 +29,10 @@ import os
 import subprocess
 import shlex
 from pathlib import Path
-from PyQt6.QtCore import QObject, pyqtSignal, QThread
+from PyQt6.QtCore import QObject, pyqtSignal, QThread, QProcess
 import re, shutil
 from datetime import datetime, timezone
+from factory_variables import substitute_factory_variables
 
 
 
@@ -254,18 +255,6 @@ class FreeFactoryCore:
 
         return None        
 
-# Multi-Outputs Helpers
-    @staticmethod
-    def _expand_multioutput_tokens(mo: str, input_path: str, output_dir: str) -> str:
-        """Expand {stem} and {outdir} tokens before splitting manual output options."""
-        from pathlib import Path as _Path
-        import os as _os
-        stem = _Path(input_path).stem
-        outdir = _Path(output_dir or ".")
-        outdir_str = str(outdir)
-        if not outdir_str.endswith(_os.sep):
-            outdir_str += _os.sep
-        return (mo or "").replace("{stem}", stem).replace("{outdir}", outdir_str)
 
     @staticmethod
     def _truthy(v) -> bool:
@@ -399,20 +388,86 @@ class FreeFactoryCore:
             f"{input_i} LUFS -> {target_i} LUFS"
         )
 # END Run the LoudNorm Analysis
+
+
+    # ===============================
+    #       FFplay Playback Function
+    # ===============================
+    def play_file(self, input_path, mode="Normal"):
+
+        video_filters = {
+            "Waveform": "waveform",
+            "Vectorscope": "vectorscope=mode=color2",
+            "Histogram": "histogram",
+
+            "Broadcast Mon": (
+                "scale=960:540,setsar=1,split=3[v][w][s];"
+                "[w]waveform=graticule=green:scale=ire:intensity=0.8,"
+                "scale=480:240,"
+                "format=yuv420p,setsar=1[wave];"
+                "[s]format=yuv444p,"
+                "vectorscope=mode=color2:graticule=color:colorspace=709:intensity=0.8,"
+                "scale=240:240,format=yuv420p,setsar=1,"
+                "pad=480:240:120:0[vec];"
+                "[wave][vec]hstack[scopes];"
+                "[v]format=yuv420p[vid];"
+                "[vid][scopes]vstack"
+            ),
+        }
+
+        args = [
+            "-hide_banner",
+            "-autoexit",
+            "-x", "960",
+        ]
+
+        # Include normal playback in available filter graphs
+        playback_modes = {"Normal": "null", **video_filters}
+
+        # Selected mode plays first
+        if mode not in playback_modes:
+            mode = "Normal"
+
+        args.extend(["-vf", playback_modes[mode]])
+
+        # Remaining modes accessible with the W key
+        for name, filter_graph in playback_modes.items():
+            if name != mode:
+                args.extend(["-vf", filter_graph])
+
+            # Audio visualization requires a video output.
+            # See limitation below.
+
+        args.extend(["-i", str(input_path)])
+
+        return QProcess.startDetached("ffplay", args)
+
     
 
 # This builds the ffmpeg command via cmd. 
-    def build_ffmpeg_command(self, input_path, factory_data, preview=False):
+    def build_ffmpeg_command(self, input_path, factory_data, preview=False, *, factory_name=None):
         import shlex
         from pathlib import Path
-        fac = factory_data
+        factory_data = substitute_factory_variables(
+            factory_data,
+            factory_name=factory_name,
+            input_path=input_path
+        )
         
         output_dir          = factory_data.get("OUTPUTDIRECTORY") or "."
         wrapper             = factory_data.get("VIDEOWRAPPER", "").strip().lstrip(".")
         audio_ext           = factory_data.get("AUDIOFILEEXTENSION", "").strip().lstrip(".")
         ext                 = wrapper or audio_ext or "out"
 
-        input_stem          = Path(input_path).stem
+        internal = str(factory_data.get("FACTORYTYPE", "")).strip().lower() == "internal"
+        if internal:
+            if input_path is not None and not preview:
+                raise ValueError("Internal factories do not accept an external input file")
+            if not factory_name and not preview:
+                raise ValueError("Internal factories require a factory name")
+            input_stem = factory_name or "output"
+        else:
+            input_stem = Path(input_path).stem
         if preview:
             output_filename = f"output.{ext}"
         else:
@@ -451,7 +506,9 @@ class FreeFactoryCore:
         pix_format          = factory_data.get("VIDEOPIXFORMAT", "").strip()
         video_aspect        = factory_data.get("ASPECT", "").strip()
         start_offset        = factory_data.get("STARTTIMEOFFSET", "").strip()
+        start_offset_input  = factory_data.get("STARTTIMEOFFSETINPUT", "").strip()
         encode_length       = factory_data.get("ENCODELENGTH", "").strip()
+        multi               = self._truthy(factory_data.get("MULTIOUTPUT", "False"))
         force_format        = factory_data.get("FORCEFORMAT", "").strip()
         video_stream_id     = factory_data.get("VIDEOSTREAMID", "").strip()
         audio_stream_id     = factory_data.get("AUDIOSTREAMID", "").strip()
@@ -518,10 +575,16 @@ class FreeFactoryCore:
 
         
         # --- Build base, add manual *input* flags BEFORE -i ---
-        cmd                 = ["ffmpeg", "-hide_banner", "-y"]
+        cmd = ["ffmpeg", "-hide_banner", "-y"]
+
         if manual_input:
             cmd += shlex.split(manual_input)
-        cmd += ["-i", str(input_path)]
+
+        if not internal:
+            if not multi and start_offset_input:
+                cmd += ["-ss", start_offset_input]
+
+            cmd += ["-i", str(input_path)]
         
         
         
@@ -842,6 +905,8 @@ class FreeFactoryCore:
             and af.startswith("loudnorm")
         ):
             if not preview:
+                if internal:
+                    raise NotImplementedError("Automatic two-pass loudnorm is not supported for internal factories")
                 measured = self._run_loudnorm_analysis(input_path, af)
                 target_i = float(self._parse_loudnorm_targets(af)["I"])
                 input_i = float(measured["input_i"])
@@ -887,45 +952,17 @@ class FreeFactoryCore:
         if subs_stream_id:
             cmd += ["-streamid:s", subs_stream_id]
 
-        #=======Output seeking
-        if encode_length:
-            cmd += ["-t", encode_length]
-        if start_offset:
-            cmd += ["-ss", start_offset]
-            print("DEBUG force_format raw value:", repr(force_format))
+
+
+        #=======Output seeking (single output only)
+        if not multi:
+            if encode_length:
+                cmd += ["-t", encode_length]
+            if start_offset:
+                cmd += ["-ss", start_offset]
 
         #======= MULTI-OUTPUT + Manual options
-#        multi = self._truthy(factory_data.get("MULTIOUTPUT", "False"))
-#
-#        if manual_output:
-#            manual_output = self._expand_multioutput_tokens(
-#                manual_output,
-#                str(input_path),
-#                output_dir
-#            )
-#            cmd += shlex.split(manual_output)
-#
-#        if not multi:
-#            if force_format:
-#                cmd += ["-f", force_format]
-#            cmd.append(output_path.as_posix())
-#        else:
-#            # Safety rail: require explicit destinations in MANUALOPTIONSOUTPUT
-#            if not (manual_output and manual_output.strip()):
-#                raise ValueError("MULTIOUTPUT=True but MANUALOPTIONSOUTPUT is empty; no outputs would be produced.")
-#
-#        #print("DEBUG final cmd:", cmd)
-#        return cmd
-
-        #======= MULTI-OUTPUT + Manual options NEW
-        multi = self._truthy(factory_data.get("MULTIOUTPUT", "False"))
-
         if manual_output:
-            manual_output = self._expand_multioutput_tokens(
-                manual_output,
-                str(input_path),
-                output_dir
-            )
             cmd += shlex.split(manual_output)
 
         if not multi:
@@ -1038,7 +1075,7 @@ class FreeFactoryCore:
     def _build_live_input_args(
         self, *, manual_input: str, video_input: str, audio_input: str,
         video_input_format: str, audio_input_format: str,
-        include_tqs: bool, tqs_size: str, re_for_file_inputs: bool,
+        re_for_file_inputs: bool,
     ) -> list[str]:
         """Shared input arguments for streaming and recording.
 
@@ -1060,8 +1097,6 @@ class FreeFactoryCore:
                 args.extend(tokens)
             if not is_filelike and fmt_norm:
                 args.extend(["-f", fmt_norm])
-            if include_tqs and tqs_size and not is_filelike:
-                args.extend(["-thread_queue_size", str(tqs_size)])
             if is_filelike and re_for_file_inputs:
                 args.append("-re")
             args.extend(["-i", src])
@@ -1101,6 +1136,11 @@ class FreeFactoryCore:
         if not output_url:
             raise ValueError("Missing output_url for streaming command.")
 
+        factory_data = substitute_factory_variables(
+            factory_data,
+            factory_name=factory_data.get("STREAMINGFACTORYNAME")
+        )
+
         # -------------------- config / toggles --------------------
         manual_input    = (factory_data.get("MANUALOPTIONSINPUT", "") or "").strip()
         manual_output   = (factory_data.get("MANUALOPTIONSOUTPUT", "") or "").strip()
@@ -1127,10 +1167,12 @@ class FreeFactoryCore:
             audio_input=audio_input,
             video_input_format=video_input_format,
             audio_input_format=audio_input_format,
-            include_tqs=include_tqs,
-            tqs_size=tqs_size,
             re_for_file_inputs=re_for_file_inputs,
         ))
+
+        # Output thread queue
+        if include_tqs and tqs_size:
+            cmd += ["-thread_queue_size", str(tqs_size)]
 
         # -------------------- FLAGS FROM WIDGETS --------------------
         cmd += self.build_streaming_flags(factory_data)
@@ -1174,7 +1216,8 @@ class FreeFactoryCore:
         video_input_format: str = "",   # "x11grab", "file", "gdigrab" (future Windows), etc.
         audio_input_format: str = "",   # "pulse", "alsa", "dshow" (future Windows), etc.
         output_path: str = "",          # full path resolved by UI (folder + filename template)
-        re_for_file_inputs: bool = True
+        re_for_file_inputs: bool = True,
+        factory_name=None,
     ) -> list[str]:
         """
         Build a file-recording ffmpeg command using the same flags as streaming/encode.
@@ -1183,6 +1226,10 @@ class FreeFactoryCore:
         import shlex
         if not output_path:
             raise ValueError("Missing output_path for recording.")
+
+        factory_data = substitute_factory_variables(
+            factory_data, factory_name=factory_name
+        )
 
         manual_input  = (factory_data.get("MANUALOPTIONSINPUT", "") or "").strip()
         manual_output = (factory_data.get("MANUALOPTIONSOUTPUT", "") or "").strip()
@@ -1203,10 +1250,12 @@ class FreeFactoryCore:
             audio_input=audio_input,
             video_input_format=video_input_format,
             audio_input_format=audio_input_format,
-            include_tqs=include_tqs,
-            tqs_size=tqs_size,
             re_for_file_inputs=re_for_file_inputs,
         ))
+
+        # Output thread queue
+        if include_tqs and tqs_size:
+            cmd += ["-thread_queue_size", str(tqs_size)]
 
         # Reuse your existing flag builder (same knobs as streaming/encodes)
         cmd += self.build_streaming_flags(factory_data)

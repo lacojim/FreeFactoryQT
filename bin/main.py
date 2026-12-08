@@ -37,6 +37,7 @@ import subprocess
 import atexit
 import time
 import argparse
+from html import escape
 
 from pathlib import Path
 from datetime import datetime
@@ -48,14 +49,14 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem, QDialog, QVBoxLayout, QPlainTextEdit,
     QPushButton, QFileDialog, QHeaderView, QLabel, QComboBox,
     QLineEdit, QMenu, QCheckBox, QTextEdit, QTextBrowser, QLCDNumber,
-    QFormLayout, QDialogButtonBox
+    QFormLayout, QDialogButtonBox, QTabWidget
 )
 from PyQt6 import QtCore
 from PyQt6.uic import loadUi
 from PyQt6 import uic
 
 from config_manager import ConfigManager
-from factory_operations import list_factories_by_type
+from factory_operations import list_factories_by_type, run_factory
 from core import FFmpegWorker, FreeFactoryCore, FFmpegWorkerZone
 from droptextedit import DropTextEdit
 from ffmpeghelp import FFmpegHelpDialog
@@ -113,8 +114,7 @@ args = parser.parse_args()
 # --- Internal Factory-lock widget lists (module-level constants) ---
 INTERNAL_FACTORY_WIDGETS = [
     "dropZone",
-    "conversionQueueTable",
-    "queueDropZone",
+    "clearDropZoneButton",
 ]
 
 # --- copy-lock widget lists (module-level constants) ---
@@ -272,6 +272,22 @@ class AboutDialog(QDialog):
 # ============================
 #     Main Application Stub
 # ============================
+class InternalFactoryWorker(QThread):
+    result = QtCore.pyqtSignal(int, str)
+
+    def __init__(self, name, directory, parent=None):
+        super().__init__(parent)
+        self.name = name
+        self.directory = directory
+
+    def run(self):
+        try:
+            rc = run_factory(self.name, factory_dir=self.directory)
+            self.result.emit(rc, "")
+        except Exception as exc:
+            self.result.emit(-1, str(exc))
+
+
 class FreeFactoryApp(QMainWindow):
     def __init__(self):
         super().__init__()
@@ -280,6 +296,11 @@ class FreeFactoryApp(QMainWindow):
         self.factory_dirty = False
         self.active_threads = []
         self.queue_paused = False
+        self._loaded_factory_name = None
+        self._loaded_factory_internal = False
+        self._internal_worker = None
+        self._queue_active = False
+        self._queue_worker_busy = False
         self.active_streams = {}
         self.active_streams_by_row = {}   # row_uid -> worker
         self._stream_row_seq = 0          # monotonic uid for stream rows
@@ -329,7 +350,7 @@ class FreeFactoryApp(QMainWindow):
         # ============================
         self.setup_ui()
         self.populate_factory_list()
-        self.setWindowTitle(f"FreeFactoryQT - {get_version()}")
+        self.setWindowTitle(f"FreeFactoryQt - {get_version()}")
 
         # Populate DefaultFactoryGlobal combo box with available factories
         factory_dir = self.config.get("FactoryLocation") or "/opt/FreeFactory/Factories"
@@ -400,6 +421,8 @@ class FreeFactoryApp(QMainWindow):
         self.toolButton_outputDir.clicked.connect(self.select_output_directory)
         self.toolButton_notifyDir.clicked.connect(self.select_notify_directory)
         self.PreviewCommand.clicked.connect(self.on_generate_command)
+        self.RunInternalFactory.clicked.connect(self.run_internal_factory)
+        self._update_internal_factory_state()
        
         # FreeFactory Factory Management Buttons
         self.SaveFactory.clicked.connect(self.save_current_factory)
@@ -631,6 +654,9 @@ class FreeFactoryApp(QMainWindow):
         self.dropZone.filesDropped.connect(self.handle_dropped_files)
         self.queueDropZone.filesDropped.connect(self.handle_dropped_files_to_queue)
         
+        if hasattr(self, "dropZoneFFplay"):
+            self.dropZoneFFplay.filesDropped.connect(self.handle_dropped_files_ffplay)
+        
         # FreeFactory Service Buttons
         update_notify_service_mode_display(self)
         connect_notify_service_controls(self)
@@ -643,9 +669,10 @@ class FreeFactoryApp(QMainWindow):
         for p in self.config.get_notify_folders():
             self.listNotifyFolders.addItem(p)
 
-        # FreeFactory Clear Preview and Dropzone Buttons        
+        # FreeFactory Clear Preview, Dropzone and Stream Logging Buttons        
         self.clearPreviewButton.clicked.connect(lambda: self.PreviewCommandLine.clear())
         self.clearDropZoneButton.clicked.connect(lambda: self.dropZone.clear())
+        self.clearStreamLogButton.clicked.connect(lambda: self.streamLogOutput.clear())
 
         # Ghost MinMaxBitrate checkbox if VideoBitrate is empty (uses _update_minmax_lock_state method below)
         self.VideoBitrate.currentTextChanged.connect(self._update_minmax_lock_state)
@@ -690,6 +717,24 @@ class FreeFactoryApp(QMainWindow):
         self.TimeCodeStart.editingFinished.connect(self._fix_timecode_separator)
 
         self._update_timecode_state()
+
+        # Add HTML support to Factory Summary
+        # Initialize flags builders
+        self._init_flags_builders()
+        
+        self.FactorySummary.setTextFormat(Qt.TextFormat.RichText)
+        self.FactorySummary.setTextInteractionFlags(
+            Qt.TextInteractionFlag.LinksAccessibleByMouse
+        )
+        self.FactorySummary.setOpenExternalLinks(False)
+        self.FactorySummary.linkActivated.connect(
+            self.navigate_factory_summary
+        )        
+        
+        
+        
+        
+        
         
         
     # Add Timecode widgets intelligence (under advanced video) This makes sure you have the correct ";" or ":" for DF or NDF.
@@ -729,8 +774,6 @@ class FreeFactoryApp(QMainWindow):
     # END Timecode widgets intelligence
 
 
-        # Initialize flags builders
-        self._init_flags_builders()
 
     def _init_flags_builders(self):
         # Keep the text clean; the checkboxes are the source of truth
@@ -749,6 +792,9 @@ class FreeFactoryApp(QMainWindow):
         for name in self._fflags_map().keys():
             w = self._w(name)
             if w: w.toggled.connect(self._update_flags_collectors)
+        for name in self._movflags_map().keys():
+            w = self._w(name)
+            if w: w.toggled.connect(self._update_flags_collectors)        
         for name in self._mpvflags_map().keys():
             w = self._w(name)
             if w: w.toggled.connect(self._update_flags_collectors)
@@ -829,6 +875,9 @@ class FreeFactoryApp(QMainWindow):
             "ForceFormat",         # -f <format> for single output
             "SubtitleCodecs",      # embedding into the single output
             "NotifyDirectory",
+            "EncodeLength",
+            "VideoStartTimeOffset",
+            "VideoStartTimeOffsetInput",
             # add others that specifically feed the single auto-output file
         ]
 
@@ -840,7 +889,9 @@ class FreeFactoryApp(QMainWindow):
 
         if multi:
             self.statusBar().showMessage(
-                "Multi-Output enabled: include full output paths in Manual Output Options (use {outdir} and {stem})."
+                "Multi-Output enabled: specify output paths "
+                "using {OUTDIR} and {STEM}, and control timing "
+                "through Manual Options."
             )
         else:
             self.statusBar().clearMessage()
@@ -868,6 +919,10 @@ class FreeFactoryApp(QMainWindow):
     #               UI Only
     # ===================================
     def closeEvent(self, event):
+        if self._internal_worker is not None or self._queue_active:
+            QMessageBox.warning(self, "Conversion active", "Wait for the Internal Factory or batch queue to finish before exiting.")
+            event.ignore()
+            return
         self._is_closing = True
 
         # UI-managed activity only (does NOT touch FreeFactoryConversion.py processes)
@@ -1280,6 +1335,7 @@ class FreeFactoryApp(QMainWindow):
             "ForceFormat":              "FORCEFORMAT",              # QComboBox
             "EncodeLength":             "ENCODELENGTH",             # QLineEdit
             "VideoStartTimeOffset":     "STARTTIMEOFFSET",          # QLineEdit
+            "VideoStartTimeOffsetInput": "STARTTIMEOFFSETINPUT",    # QLineEdit
             
             # Advanced Video Options
             "ColorSpace":               "COLORSPACE",               # QComboBox
@@ -2240,11 +2296,75 @@ class FreeFactoryApp(QMainWindow):
     # ============================
     #     File Queue Handlers
     # ============================
+    def _update_internal_factory_state(self):
+        internal = self._loaded_factory_internal
+        self._ghost_group_by_names(INTERNAL_FACTORY_WIDGETS, not internal)
+        index = self.tabMain.indexOf(self.tabBatchFileProcessing)
+        self.tabMain.setTabEnabled(index, not internal)
+        self.RunInternalFactory.setEnabled(internal and self._internal_worker is None and not self._queue_active)
+
+    def run_internal_factory(self):
+        if not self._loaded_factory_internal or self._internal_worker is not None or self._queue_active:
+            return
+        name = self._loaded_factory_name
+        directory = self.core.factory_dir
+        try:
+            data = self.core.load_factory(directory / name)
+            if str(data.get("FACTORYTYPE", "")).strip().lower() != "internal":
+                raise ValueError("The saved Factory is no longer internal. Reload it first.")
+        except Exception as exc:
+            QMessageBox.warning(self, "Internal Factory", str(exc))
+            return
+        self._internal_worker = InternalFactoryWorker(name, directory, self)
+        self._internal_worker.result.connect(self._internal_factory_result)
+        self._internal_worker.finished.connect(self._internal_factory_finished)
+        self._update_internal_factory_state()
+        self.statusBar().showMessage(f"Running Internal Factory: {name}")
+        self._internal_worker.start()
+
+    def _internal_factory_result(self, rc, error):
+        name = self._internal_worker.name
+        if rc == 0:
+            self.statusBar().showMessage(f"Internal Factory completed: {name}", 10000)
+        else:
+            self.statusBar().showMessage(f"Internal Factory failed: {name}", 10000)
+            QMessageBox.warning(self, "Internal Factory failed", error or f"FFmpeg exited with code {rc}. See the conversion log.")
+
+    def _internal_factory_finished(self):
+        worker = self._internal_worker
+        self._internal_worker = None
+        worker.deleteLater()
+        self._update_internal_factory_state()
+
+    def _allow_factory_change(self):
+        if self._queue_active or self._internal_worker is not None:
+            QMessageBox.warning(self, "Conversion active", "Wait for the active conversion to finish before changing Factories.")
+            return False
+        if self.conversionQueueTable.rowCount():
+            reply = QMessageBox.question(self, "Clear batch queue?", "Changing the Factory requires clearing the current batch queue. Continue?", QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No, QMessageBox.StandardButton.No)
+            if reply != QMessageBox.StandardButton.Yes:
+                return False
+            self.clear_conversion_queue()
+        return True
+
+    def _set_queue_active(self, active):
+        self._queue_active = active
+        for name in ("startQueueButton", "clearQueueButton", "removeFromQueueButton", "queueDropZone", "listFactoryFiles", "FactoryFilename"):
+            self._set_enabled(self._w(name), not active)
+        self._update_internal_factory_state()
+
     def start_conversion_queue(self):
+        if self._loaded_factory_internal or self._queue_active or self._internal_worker is not None or not self.conversionQueueTable.rowCount():
+            return
+        self.queue_paused = False
+        self.pauseQueueButton.setText("Pause Queue")
+        self._set_queue_active(True)
         self.current_queue_index = 0
         self.run_next_in_queue()
 
     def pause_or_resume_queue(self):
+        if not self._queue_active:
+            return
         self.queue_paused = not self.queue_paused
         if self.queue_paused:
             self.pauseQueueButton.setText("Resume Queue")
@@ -2253,39 +2373,46 @@ class FreeFactoryApp(QMainWindow):
             self.run_next_in_queue()
 
     def run_next_in_queue(self):
-        if self.queue_paused:
+        if not self._queue_active or self._queue_worker_busy:
             return
         if self.current_queue_index >= self.conversionQueueTable.rowCount():
             self.conversionProgressBar.setValue(100)
+            self._set_queue_active(False)
+            return
+        if self.queue_paused:
             return
 
-        input_path = self.conversionQueueTable.item(self.current_queue_index, 0).text()
-        output_path = self.conversionQueueTable.item(self.current_queue_index, 1).text()
-        factory_name = self.FactoryFilename.text().strip()
-        factory_path = Path(self.config.get("FactoryLocation")) / factory_name
-        factory_data = self.core.load_factory(factory_path)
-        
-        runtime_factory = self._with_runtime_analysis_flags(factory_data)
-        cmd = self.core.build_ffmpeg_command(input_path, runtime_factory)
-        #cmd = self.core.build_ffmpeg_command(input_path, factory_data)
-        report_path = self.core.get_analysis_report_path(input_path, runtime_factory)
-
-        self.conversionQueueTable.setItem(self.current_queue_index, 2, QTableWidgetItem("Processing..."))
-
         try:
+            input_path = self.conversionQueueTable.item(self.current_queue_index, 0).text()
+            output_path = self.conversionQueueTable.item(self.current_queue_index, 1).text()
+            factory_name = self.FactoryFilename.text().strip()
+            factory_path = Path(self.config.get("FactoryLocation")) / factory_name
+            factory_data = self.core.load_factory(factory_path)
+        
+            runtime_factory = self._with_runtime_analysis_flags(factory_data)
+            cmd = self.core.build_ffmpeg_command(input_path, runtime_factory)
+            #cmd = self.core.build_ffmpeg_command(input_path, factory_data)
+            report_path = self.core.get_analysis_report_path(input_path, runtime_factory)
+
+            self.conversionQueueTable.setItem(self.current_queue_index, 2, QTableWidgetItem("Processing..."))
+
             if not cmd or not isinstance(cmd, (list, tuple)):
                 raise ValueError("Invalid command passed to FFmpegWorker.")
 
             self.worker = FFmpegWorker(cmd, report_path=report_path)
             self.worker.result.connect(self.handle_worker_result)
             self.worker.finished.connect(self.worker.deleteLater)
+            self._queue_worker_busy = True
             self.worker.start()
 
         except Exception as e:
             self.dropZone.appendPlainText(f"⚠️ Exception preparing command: {e}")
             self.worker = None
+            self._queue_worker_busy = False
+            self._set_queue_active(False)
 
     def handle_worker_result(self, returncode, stdout, stderr):
+        self._queue_worker_busy = False
         status = "✅ Done" if returncode == 0 else f"❌ Failed"
         if returncode != 0:
             print(f"[FFmpeg stderr]: {stderr}")
@@ -2297,10 +2424,14 @@ class FreeFactoryApp(QMainWindow):
         QTimer.singleShot(200, self.run_next_in_queue)
 
     def clear_conversion_queue(self):
+        if self._queue_active:
+            return
         self.conversionQueueTable.setRowCount(0)
         self.conversionProgressBar.setValue(0)
 
     def remove_selected_from_queue(self):
+        if self._queue_active:
+            return
         selected_rows = set()
         for item in self.conversionQueueTable.selectedItems():
             selected_rows.add(item.row())
@@ -2309,7 +2440,30 @@ class FreeFactoryApp(QMainWindow):
     # ============================
     #     Drag and Drop Logic
     # ============================
+    # Handle Drag and Drop to FFPlay 
+    def handle_dropped_files_ffplay(self, files):
+
+        mode = self.FFPlayOptions.currentText()
+
+        for file_path in files:
+            if not Path(file_path).is_file():
+                continue
+
+            success, pid = self.core.play_file(file_path, mode)
+
+            if not success:
+                QMessageBox.warning(
+                    self,
+                    "FFplay Error",
+                    "Unable to launch FFplay.\n"
+                    "Please verify that FFplay is installed."
+                )
+                return
+    
+    # Handle Drag and Drop Conversion  
     def handle_dropped_files(self, files):
+        if self._loaded_factory_internal:
+            return
         if not self.listFactoryFiles.currentItem():
             QMessageBox.warning(self, "No Factory Selected", "Please select a factory before dropping files.")
             return
@@ -2360,6 +2514,8 @@ class FreeFactoryApp(QMainWindow):
                 self.dropZone.appendPlainText(f"⚠️ Exception preparing command: {str(e)}")
 
     def handle_dropped_files_to_queue(self, files):
+        if self._loaded_factory_internal or self._queue_active:
+            return
         if not self.listFactoryFiles.currentItem():
             QMessageBox.warning(self, "No Factory Selected", "Please select a factory before dropping files.")
             return
@@ -2402,6 +2558,8 @@ class FreeFactoryApp(QMainWindow):
         - Keeps admin flags (DeleteSource, etc.)
         - Omits deprecated fields entirely
         """
+        if not self._allow_factory_change():
+            return
         filename = self.FactoryFilename.text().strip()
         if not filename:
             QMessageBox.warning(self, "Missing Filename", "Please provide a factory filename.")
@@ -2463,6 +2621,9 @@ class FreeFactoryApp(QMainWindow):
         try:
             factory_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
             self.factory_dirty = False
+            self._loaded_factory_name = filename
+            self._loaded_factory_internal = self.FactoryType.currentText().strip().lower() == "internal"
+            self._update_internal_factory_state()
 
             self.listFactoryFiles.clear()
             self.populate_factory_list()
@@ -2475,6 +2636,8 @@ class FreeFactoryApp(QMainWindow):
             QMessageBox.critical(self, "Save Error", f"Failed to save factory:\n{e}")
 
     def delete_current_factory(self):
+        if not self._allow_factory_change():
+            return
         factory_name = self.FactoryFilename.text().strip()
         if not factory_name:
             return
@@ -2492,6 +2655,9 @@ class FreeFactoryApp(QMainWindow):
             return
 
         self.core.delete_factory_file(factory_name)
+        self._loaded_factory_name = None
+        self._loaded_factory_internal = False
+        self._update_internal_factory_state()
         self.populate_factory_list()
         self.FactoryFilename.clear()
 
@@ -2513,6 +2679,11 @@ class FreeFactoryApp(QMainWindow):
 
 
     def new_factory(self):
+        if not self._allow_factory_change():
+            return
+        self._loaded_factory_name = None
+        self._loaded_factory_internal = False
+        self._update_internal_factory_state()
         # Clear current builder fields first
         self.FactoryFilename.clear()
         self.FactoryDescription.clear()
@@ -2702,6 +2873,13 @@ class FreeFactoryApp(QMainWindow):
 
 
     def load_selected_factory(self, item):
+        if not self._allow_factory_change():
+            matches = self.listFactoryFiles.findItems(self._loaded_factory_name or "", Qt.MatchFlag.MatchExactly)
+            if matches:
+                self.listFactoryFiles.setCurrentItem(matches[0])
+            else:
+                self.listFactoryFiles.clearSelection()
+            return
         self.PreviewCommandLine.clear()
         factory_name = item.text()
         factory_path = Path(self.config.get("FactoryLocation")) / factory_name
@@ -2772,6 +2950,9 @@ class FreeFactoryApp(QMainWindow):
         self._apply_audio_copy_lock(clear_on_disable=False)
         
         self.update_factory_summary(factory_data)
+        self._loaded_factory_name = factory_name
+        self._loaded_factory_internal = str(factory_data.get("FACTORYTYPE", "")).strip().lower() == "internal"
+        self._update_internal_factory_state()
 
 
 
@@ -2950,6 +3131,9 @@ class FreeFactoryApp(QMainWindow):
             return data
 
         try:
+            if self._loaded_factory_internal:
+                commands.append(("Internal Factory", run_factory(self._loaded_factory_name, factory_dir=factory_root, dry_run=True)))
+                mode = "Internal"
             if mode in ("Stream", "Record+Stream"):
                 stream_factory_name = self.streamFactorySelect.currentText().strip()
                 stream_factory = load_preview_factory(stream_factory_name)
@@ -3325,61 +3509,171 @@ class FreeFactoryApp(QMainWindow):
     def update_factory_summary(self, factory_data):
         parts = []
 
-        factory_type = (factory_data.get("FACTORYTYPE") or "").strip()
-        video_codec = (factory_data.get("VIDEOCODECS") or "").strip()
-        audio_codec = (factory_data.get("AUDIOCODECS") or "").strip()
-        sample_rate = (factory_data.get("AUDIOSAMPLERATE") or "").strip()
-        audio_filters = (factory_data.get("AUDIOFILTERS") or "").strip()
-        video_filters = (factory_data.get("VIDEOFILTERS") or "").strip()
-        wrapper = (factory_data.get("VIDEOWRAPPER") or "").strip().lstrip(".")
-        audio_ext = (factory_data.get("AUDIOFILEEXTENSION") or "").strip().lstrip(".")
-        notify_dir = (factory_data.get("NOTIFYDIRECTORY") or "").strip().lstrip(".")
+        factory_type    = (factory_data.get("FACTORYTYPE") or "").strip()
+        video_codec     = (factory_data.get("VIDEOCODECS") or "").strip()
+        audio_codec     = (factory_data.get("AUDIOCODECS") or "").strip()
+        audio_filters   = (factory_data.get("AUDIOFILTERS") or "").strip()
+        video_filters   = (factory_data.get("VIDEOFILTERS") or "").strip()
+        wrapper         = (factory_data.get("VIDEOWRAPPER") or "").strip().lstrip(".")
+        audio_ext       = (factory_data.get("AUDIOFILEEXTENSION") or "").strip().lstrip(".")
+        notify_dir      = (factory_data.get("NOTIFYDIRECTORY") or "").strip()
+        flags           = (factory_data.get("FLAGS") or "").strip()
+        flags2          = (factory_data.get("FLAGS2") or "").strip()
+        fflags          = (factory_data.get("FFLAGS") or "").strip()
+        movflags        = (factory_data.get("MOVFLAGS") or "").strip()
+        mpvflags        = (factory_data.get("MPVFLAGS") or "").strip()
+        subs            = (factory_data.get("SUBTITLECODECS") or "").strip()
+        manual_inputs   = (factory_data.get("MANUALOPTIONSINPUT") or "").strip()
+        manual_outputs  = (factory_data.get("MANUALOPTIONSOUTPUT") or "").strip()
+        timing_fields   = (
+            "ENCODELENGTH",
+            "STARTTIMEOFFSET",
+            "STARTTIMEOFFSETINPUT",
+        )
 
-        disable_video = str(factory_data.get("DISABLEVIDEO", "")).lower() in ("1", "true", "yes")
-        disable_audio = str(factory_data.get("DISABLEAUDIO", "")).lower() in ("1", "true", "yes")
+        timing_used = any(
+            str(factory_data.get(key) or "").strip()
+            for key in timing_fields
+        )
 
-        if disable_video and not disable_audio:
-            parts.append("[AUDIO ONLY]")
-        elif disable_audio and not disable_video:
-            parts.append("[VIDEO ONLY]")
-        elif factory_type:
-            parts.append(f"[{factory_type.upper()}]")
-        
-        if notify_dir:
-            parts.append(f"[{"NOTIFY"}]")
-            
+        # This section checks if any widgets in a given tab are being used, then includes the TAB(s) in the summary.
+        gop_framecontrol_fields = (
+            "VIDEOFORMAT",
+            "BFRAMES",
+            "GROUPPICSIZE",
+            "FRAMESTRATEGY",
+        )
+
+        gop_framecontrol_used = any(
+                str(factory_data.get(key) or "").strip()
+                for key in gop_framecontrol_fields
+        )
+
+        color_hdr_fields = (
+            "COLORSPACE",
+            "COLORRANGE",
+            "COLORTRC",
+            "COLORSAMPLELOCATION",
+            "COLORPRIMARIES",
+        )
+
+        color_hdr_used = any(
+                str(factory_data.get(key) or "").strip()
+                for key in color_hdr_fields
+        )
+
+        standards_checks = (
+            "ALTERNATESCAN",
+            "NONLINEARQUANT",
+            "INTRAVLC",
+        )
+
+        standards_fields = (
+            "SIGNALSTANDARD",
+            "SEQDISPEXT",
+            "FIELDORDER",
+            "DC",
+            "QMIN",
+            "QMAX",
+            "RCINITOCCUPANCY",
+            "BUFSIZE",
+        )
+
+        standards_used = (
+            any(
+                str(factory_data.get(key, "")).strip().lower()
+                in ("1", "true", "yes")
+                for key in standards_checks
+            )
+            or
+            any(
+                str(factory_data.get(key) or "").strip()
+                for key in standards_fields
+            )
+        )
+        #Accounts for undefined factory type plus notify dir, if used.
+        parts.append(f"[{escape((factory_type or 'undefined').upper())}{'*' if notify_dir else ''}]")
+
         if video_codec:
-            parts.append(f"[{video_codec}]")
+            parts.append('<a href="VideoCodec">[Video]</a>')
+
+        if video_filters:
+            parts.append('<a href="videoFiltersCombo">[V-Filters]</a>')
+
+        if gop_framecontrol_used:
+            parts.append('<a href="tabGopFrame">[GOP/FrameCtl]</a>')
+
+        if color_hdr_used:
+            parts.append('<a href="tabColorHDR">[Color/HDR]</a>')
+
+        if standards_used:
+            parts.append('<a href="tabStandardsFields">[Standards/Fields]</a>')
+
+        if flags:
+            parts.append('<a href="FlagsCollector">[Flags]</a>')
+
+        if flags2:
+            parts.append('<a href="Flags2Collector">[Flags2]</a>')
+
+        if fflags:
+            parts.append('<a href="FFlagsCollector">[FFlags]</a>')
+
+        if movflags:
+            parts.append('<a href="MovFlagsCollector">[MOVFlags]</a>')
+
+        if mpvflags:
+            parts.append('<a href="MPVFlagsCollector">[MPVFlags]</a>')
 
         if audio_codec:
-            parts.append(f"[{audio_codec}]")
-
-        if sample_rate:
-            parts.append(f"[{sample_rate}]")
+            parts.append('<a href="AudioCodec">[Audio]</a>')
 
         if audio_filters:
-            if audio_filters.startswith("loudnorm"):
-                parts.append("[loudnorm]")
-            else:
-                parts.append("[audio filters]")
-        
-        if video_filters:
-                parts.append("[video filters]")
+            parts.append('<a href="audioFiltersCombo">[A-Filters]</a>')
 
+        if subs:
+            parts.append('<a href="SubtitleCodecs">[Subtitles]</a>')
 
-        
-        #if hasattr(self, "checkShowAudioAnalysisReport") and self.checkShowAudioAnalysisReport.isChecked():
-        #    parts.append("[REPORT]")
-        #if hasattr(self, "checkShowVideoAnalysisReport") and self.checkShowVideoAnalysisReport.isChecked():
-        #    parts.append("[REPORT]")
+        if manual_inputs:
+            parts.append('<a href="ManualOptionsInput">[Manual-In]</a>')
+
+        if manual_outputs:
+            parts.append('<a href="ManualOptionsOutput">[Manual-Out]</a>')
+
+        if timing_used:
+            parts.append('<a href="EncodeLength">[Timing]</a>')
 
         ext = wrapper or audio_ext
         if ext:
-            parts.append(f"[{ext}]")
+            parts.append(f"[{escape(ext)}]")
 
         self.FactorySummary.setText(" ".join(parts) if parts else "[No active factory summary]")
 
-    # End Factory Summary 
+    def navigate_factory_summary(self, target_name):
+        # Resolve the target and discover its enclosing tab pages dynamically.
+        target = self._w(target_name)
+        if target is None:
+            return
+
+        tabs = []
+        page = target
+        while page is not None:
+            parent = page.parentWidget()
+            if parent is None:
+                break
+            tab_widget = parent if isinstance(parent, QTabWidget) else parent.parentWidget()
+            if isinstance(tab_widget, QTabWidget) and tab_widget.indexOf(page) >= 0:
+                tabs.append((tab_widget, page))
+            page = parent
+
+        # Select outer tabs first, then the nested tabs.
+        for tab_widget, tab_page in reversed(tabs):
+            tab_widget.setCurrentWidget(tab_page)
+
+        if target.isEnabled() and target.isVisible():
+            target.setFocus(Qt.FocusReason.OtherFocusReason)
+
+    # End Factory Summary
+
 
 
 

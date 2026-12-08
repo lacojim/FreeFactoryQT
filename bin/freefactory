@@ -44,7 +44,7 @@ def main(argv=None):
         -y             Overwrite existing output
         -n             Fail if output exists
         --ask          Prompt before overwriting
-        -o DIR         Override factory output directory
+        -o PATH        Override output directory (or internal output filename)
         --dry-run      Display FFmpeg command without executing
 
     list:
@@ -62,10 +62,10 @@ def main(argv=None):
     )
     subparsers = parser.add_subparsers(dest="command", required=True)
 
-    run = subparsers.add_parser("run", help="Run an existing factory on an input file")
+    run = subparsers.add_parser("run", help="Run an existing factory")
     run.add_argument("factory", help="Factory name in configured FactoryLocation")
-    run.add_argument("input", help="Input media filename")
-    run.add_argument("-o", "--output-dir", metavar="DIR", help="Override output directory for this run")
+    run.add_argument("input", nargs="?", help="Input media filename (omit for internal factories)")
+    run.add_argument("-o", "--output-dir", metavar="PATH", help="Override output directory or internal output filename")
     policy = run.add_mutually_exclusive_group()
     policy.add_argument("-y", "--overwrite", action="store_true", help="Overwrite existing output")
     policy.add_argument("-n", "--no-overwrite", action="store_true", help="Fail if output already exists")
