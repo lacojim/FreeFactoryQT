@@ -73,6 +73,8 @@ from importexport import ExportFactoryDialog, export_factory_logic, backup_facto
 
 from ffpresets import get_presets_for
 from ffprofiles import get_profiles_for
+from database_manager import DatabaseManager
+from flag_builder import FlagBuilder
 
 
 # Absolute path to the real script location, even when launched via a symlink
@@ -345,10 +347,15 @@ class FreeFactoryApp(QMainWindow):
         # Apply combo lock behavior right after loading UI
         self._lock_combos()
 
+        self.database_manager = DatabaseManager(self)
+        if not self.database_manager.ensure_database():
+            raise SystemExit(1)
+
         # ============================
         #     Setup UI
         # ============================
         self.setup_ui()
+        self.database_manager.wire()
         self.populate_factory_list()
         self.setWindowTitle(f"FreeFactoryQt - {get_version()}")
 
@@ -730,8 +737,8 @@ class FreeFactoryApp(QMainWindow):
         self.FactorySummary.linkActivated.connect(
             self.navigate_factory_summary
         )        
-        
-        
+        # We may remove this later but works well for now.
+        self.labelTimingControlsLink.linkActivated.connect(self.navigate_factory_summary)
         
         
         
@@ -775,45 +782,38 @@ class FreeFactoryApp(QMainWindow):
 
 
 
+    # category, builder button, collector, clear button, Factory key
+    FLAG_BUILDERS = (
+        ("flags", "buttonFlags", "FlagsCollector", "clearFlags", "FLAGS"),
+        ("flags2", "buttonFlags2", "Flags2Collector", "clearFlags2", "FLAGS2"),
+        ("fflags", "buttonFFlags", "FFlagsCollector", "clearFFlags", "FFLAGS"),
+        ("movflags", "buttonMovFlags", "MovFlagsCollector", "clearMovFlags", "MOVFLAGS"),
+        ("mpv_flags", "buttonMPVFlags", "MPVFlagsCollector", "clearMPVFlags", "MPVFLAGS"),
+    )
+
     def _init_flags_builders(self):
-        # Keep the text clean; the checkboxes are the source of truth
-        if hasattr(self, "FlagsCollector"):  self.FlagsCollector.setReadOnly(True)
-        if hasattr(self, "Flags2Collector"): self.Flags2Collector.setReadOnly(True)
-        if hasattr(self, "FFlagsCollector"): self.FFlagsCollector.setReadOnly(True)
-        if hasattr(self, "MovFlagsCollector"): self.MovFlagsCollector.setReadOnly(True)
-        if hasattr(self, "MPVFlagsCollector"): self.MPVFlagsCollector.setReadOnly(True)
+        for category, button_name, collector_name, clear_name, _ in self.FLAG_BUILDERS:
+            collector = self._w(collector_name)
+            button = self._w(button_name)
+            clear = self._w(clear_name)
+            if collector is None:
+                continue
+            collector.setReadOnly(False)
+            if button is not None:
+                button.clicked.connect(
+                    lambda checked=False, c=category, w=collector: self._open_flag_builder(c, w)
+                )
+            if clear is not None:
+                clear.clicked.connect(collector.clear)
 
-        for name in self._flags_map().keys():
-            w = self._w(name)
-            if w: w.toggled.connect(self._update_flags_collectors)
-        for name in self._flags2_map().keys():
-            w = self._w(name)
-            if w: w.toggled.connect(self._update_flags_collectors)
-        for name in self._fflags_map().keys():
-            w = self._w(name)
-            if w: w.toggled.connect(self._update_flags_collectors)
-        for name in self._movflags_map().keys():
-            w = self._w(name)
-            if w: w.toggled.connect(self._update_flags_collectors)        
-        for name in self._mpvflags_map().keys():
-            w = self._w(name)
-            if w: w.toggled.connect(self._update_flags_collectors)
-
-        if hasattr(self, "clearFlags"):
-            self.clearFlags.clicked.connect(lambda: self._set_flags_checked(False))
-        if hasattr(self, "clearFlags2"):
-            self.clearFlags2.clicked.connect(lambda: self._set_flags2_checked(False))
-        if hasattr(self, "clearFFlags"):
-            self.clearFFlags.clicked.connect(lambda: self._set_fflags_checked(False))
-        if hasattr(self, "clearMovFlags"):
-            self.clearMovFlags.clicked.connect(lambda: self._set_movflags_checked(False))
-        if hasattr(self, "clearMPVFlags"):
-            self.clearMPVFlags.clicked.connect(lambda: self._set_mpvflags_checked(False))
-            
-        self._update_flags_collectors()
-
-
-
+    def _open_flag_builder(self, category, collector):
+        try:
+            dialog = FlagBuilder(category, collector.text(), parent=self,
+                                 ui_path=asset("FlagsEditor.ui"))
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                collector.setText(dialog.flags())
+        except Exception as exc:
+            QMessageBox.critical(self, "Flag Builder", str(exc))
 
 
     # =================================
@@ -1155,154 +1155,6 @@ class FreeFactoryApp(QMainWindow):
     # ============================
     
 
-    # ============================
-    #     Flags Builders
-    # ============================
-    # --- Flags builders: objectName -> ffmpeg token --------
-    def _flags_map(self) -> dict[str, str]:
-        return {
-            "checkFlags_unaligned": "unaligned",
-            "checkFlags_mv4": "mv4",
-            "checkFlags_psnr": "psnr",
-            "checkFlags_global_header": "global_header",
-            "checkFlags_qpel": "qpel",
-            "checkFlags_loop": "loop",
-            "checkFlags_low_delay": "low_delay",
-            "checkFlags_aic": "aic",
-            "checkFlags_cgop": "cgop",
-            "checkFlags_gray": "gray",
-            "checkFlags_ildct": "ildct",
-            "checkFlags_ilme": "ilme",
-            "checkFlags_bitexact": "bitexact",
-            "checkFlags_output_corrupt": "output_corrupt",
-        }
-
-    def _flags2_map(self) -> dict[str, str]:
-        return {
-            "checkFlags2_fast": "fast",
-            "checkFlags2_noout": "noout",
-            "checkFlags2_ignorecrop": "ignorecrop",
-            "checkFlags2_local_header": "local_header",
-            "checkFlags2_chunks": "chunks",
-            "checkFlags2_ass_ro_flush_noop": "ass_ro_flush_noop",
-            "checkFlags2_export_mvs": "export_mvs",
-            "checkFlags2_skip_manual": "skip_manual",
-            "checkFlags2_showall": "showall",
-            "checkFlags2_icc_profiles": "icc_profiles",
-        }
-    
-    def _fflags_map(self) -> dict[str, str]:
-        return {
-            "checkFFlags_ignidx": "ignidx",
-            "checkFFlags_nofillin": "nofillin",
-            "checkFFlags_genpts": "genpts",
-            "checkFFlags_igndts": "igndts",
-            "checkFFlags_sortdts": "sortdts",
-            "checkFFlags_bitexact": "bitexact",
-            "checkFFlags_discardcorrupt": "discardcorrupt",
-            "checkFFlags_flush_packets": "flush_packets",
-            "checkFFlags_autobsf": "autobsf",
-            "checkFFlags_fastseek": "fastseek",
-            "checkFFlags_nobuffer": "nobuffer",
-            "checkFFlags_noparse": "noparse",
-        }
-    
-    def _movflags_map(self) -> dict[str, str]:
-        return {
-            "checkMovFlags_cmaf": "cmaf",
-            "checkMovFlags_dash": "dash",
-            "checkMovFlags_default_base_moof": "default_base_moof",
-            "checkMovFlags_delay_moov": "delay_moov",
-            "checkMovFlags_disable_chpl": "disable_chpl",
-            "checkMovFlags_empty_moov": "empty_moov",
-            "checkMovFlags_faststart": "faststart",
-            "checkMovFlags_frag_custom": "frag_custom",
-            "checkMovFlags_frag_discont": "frag_discont",
-            "checkMovFlags_frag_every_frame": "frag_every_frame",
-            "checkMovFlags_frag_keyframe": "frag_keyframe",
-            "checkMovFlags_global_sidx": "global_sidx",
-            "checkMovFlags_isml": "isml",
-            "checkMovFlags_negative_cts_offsets": "negative_cts_offsets",
-            "checkMovFlags_omit_tfhd_offset": "omit_tfhd_offset",
-            "checkMovFlags_prefer_icc": "prefer_icc",
-            "checkMovFlags_rtphint": "rtphint",
-            "checkMovFlags_separate_moof": "separate_moof",
-            "checkMovFlags_skip_sidx": "skip_sidx ",
-            "checkMovFlags_skip_trailer": "skip_trailer",
-            "checkMovFlags_use_metadata_tags": "use_metadata_tags",
-            "checkMovFlags_write_colr": "write_colr",
-            "checkMovFlags_write_gama": "write_gama",
-            "checkMovFlags_hybrid_fragmented": "hybrid_fragmented",
-        }
-    
-    def _mpvflags_map(self) -> dict[str, str]:
-        return {
-            "checkMPVFlags_skip_rd": "skip_rd",
-            "checkMPVFlags_strict_gop": "strict_gop",
-            "checkMPVFlags_qp_rd": "qp_rd",
-            "checkMPVFlags_cbp_rd": "cbp_rd",
-            "checkMPVFlags_naq": "naq",
-            "checkMPVFlags_mv0": "mv0",
-        }
-
-    def _collect_flags_text(self, mapping: dict[str, str]) -> str:
-        toks = []
-        for obj_name, token in mapping.items():
-            w = self._w(obj_name)
-            if w and w.isChecked():
-                toks.append("+" + token)
-        return "".join(toks)
-
-    def _update_flags_collectors(self):
-        if hasattr(self, "FlagsCollector"):
-            self.FlagsCollector.setText(self._collect_flags_text(self._flags_map()))
-        if hasattr(self, "Flags2Collector"):
-            self.Flags2Collector.setText(self._collect_flags_text(self._flags2_map()))
-        if hasattr(self, "FFlagsCollector"):
-            self.FFlagsCollector.setText(self._collect_flags_text(self._fflags_map()))
-        if hasattr(self, "MovFlagsCollector"):
-            self.MovFlagsCollector.setText(self._collect_flags_text(self._movflags_map()))
-        if hasattr(self, "MPVFlagsCollector"):
-            self.MPVFlagsCollector.setText(self._collect_flags_text(self._mpvflags_map()))
-
-    def _set_flags_checked(self, on: bool):
-        for n in self._flags_map().keys():
-            w = self._w(n)
-            if w: w.setChecked(on)
-        self._update_flags_collectors()
-
-    def _set_flags2_checked(self, on: bool):
-        for n in self._flags2_map().keys():
-            w = self._w(n)
-            if w: w.setChecked(on)
-        self._update_flags_collectors()
-    
-    def _set_fflags_checked(self, on: bool):
-        for n in self._fflags_map().keys():
-            w = self._w(n)
-            if w: w.setChecked(on)
-        self._update_flags_collectors()
-        
-    def _set_movflags_checked(self, on: bool):
-        for n in self._movflags_map().keys():
-            w = self._w(n)
-            if w: w.setChecked(on)
-        self._update_flags_collectors()
-        
-    def _set_mpvflags_checked(self, on: bool):
-        for n in self._mpvflags_map().keys():
-            w = self._w(n)
-            if w: w.setChecked(on)
-        self._update_flags_collectors()
-
-    def _apply_flags_from_string(self, text: str, mapping: dict[str, str]):
-        wanted = {t for t in (s.strip() for s in text.split("+")) if t}
-        for obj_name, token in mapping.items():
-            w = self._w(obj_name)
-            if w: w.setChecked(token in wanted)
-        self._update_flags_collectors()
-
-
     # Set up the Dictionary for all Widgets and Factory keys
     def _combo_key_map(self) -> dict[str, str]:
         return {
@@ -1450,19 +1302,12 @@ class FreeFactoryApp(QMainWindow):
         is_copy = self._is_copy_text(self._w("VideoCodec").currentText()) if self._w("VideoCodec") else False
         self._apply_group_copy_lock(VIDEO_COPY_WIDGETS, is_copy=is_copy, clear_on_disable=clear_on_disable)
         
-        # Flags builders live in their own group boxes; Labels in sync using l_groupFlags / l_groupFlags2
-        for name in ("groupFlags", "groupFlags2", "groupFFlags", "groupMovFlags", "groupMPVFlags",
-            "FlagsCollector", "Flags2Collector", "FFlagsCollector", "MovFlagsCollector", "MPVFlagsCollector",
-            "clearFlags", "clearFlags2", "clearFFlags", "clearMovFlags", "clearMPVFlags"):
-            w   = self._w(name)
-            lbl = self._lbl(name)
-            self._set_enabled_pair(w, lbl, enabled=not is_copy)
-        if is_copy and clear_on_disable:
-            self._set_flags_checked(False)
-            self._set_flags2_checked(False)
-            self._set_fflags_checked(False)
-            self._set_movflags_checked(False)
-            self._set_mpvflags_checked(False)
+        # Preserve the existing copy-codec policy for all five flag categories.
+        for _, button, collector, clear, _ in self.FLAG_BUILDERS:
+            self._apply_group_copy_lock(
+                [button, clear], is_copy=is_copy, clear_on_disable=False)
+            self._apply_group_copy_lock(
+                [collector], is_copy=is_copy, clear_on_disable=clear_on_disable)
 
     def _apply_audio_copy_lock(self, *, clear_on_disable: bool):
         is_copy = self._is_copy_text(self._w("AudioCodec").currentText()) if self._w("AudioCodec") else False
@@ -2937,12 +2782,13 @@ class FreeFactoryApp(QMainWindow):
             #if hasattr(self, "checkMatchMinMaxBitrate"):
             #    val = factory_data.get("MATCHMINMAXBITRATE", "").strip().lower()
             #    self.checkMatchMinMaxBitrate.setChecked(val in ("true", "1", "yes", "on"))
-        self._apply_flags_from_string(factory_data.get("FLAGS",  ""),  self._flags_map())
-        self._apply_flags_from_string(factory_data.get("FLAGS2", ""), self._flags2_map())
-        self._apply_flags_from_string(factory_data.get("FFLAGS", ""), self._fflags_map())
-        self._apply_flags_from_string(factory_data.get("MOVFLAGS", ""), self._movflags_map())
-        self._apply_flags_from_string(factory_data.get("MPVFLAGS", ""), self._mpvflags_map())
-        
+        # Restore collectors verbatim after codec signals have finished firing.
+        # No checkbox reconstruction: preserve order, signs and manual flags.
+        for _, _, collector_name, _, key in self.FLAG_BUILDERS:
+            collector = self._w(collector_name)
+            if collector is not None:
+                collector.setText(factory_data.get(key, "") or "")
+
         self._sync_stream_selector_to_builder(factory_name)
         self.update_stream_ui_state()
         
@@ -3056,6 +2902,7 @@ class FreeFactoryApp(QMainWindow):
         self.config.set("DefaultFactory", self.DefaultFactoryGlobal.currentText())
         self.config.set("FactoryLocation", self.PathtoFactoriesGlobal.text().strip())
         self.config.set("PathtoFFmpegGlobal", self.PathtoFFmpegGlobal.text().strip())
+        self.database_manager.refresh()
         self.config.set("DefaultOutputPath", self.DefaultOutputPath.text().strip())
 
  

@@ -1,4 +1,5 @@
 import configparser
+import shutil
 from pathlib import Path
 
 class CaseConfigParser(configparser.ConfigParser):
@@ -9,6 +10,8 @@ class ConfigManager:
     def __init__(self):
         self.config_path = Path.home() / ".freefactoryrc"
         self.config = CaseConfigParser()
+        ffmpeg_path = shutil.which("ffmpeg")
+        ffmpeg_dir = str(Path(ffmpeg_path).parent) + "/" if ffmpeg_path else ""
         self.defaults = {
             "CompanyNameGlobal": "ACME Broadcasting",
             "FactoryLocation": "/opt/FreeFactory/Factories",
@@ -18,7 +21,7 @@ class ConfigManager:
             "MaxConcurrentJobsGPU": "1",
             "MaxConcurrentJobs": "0", # 0 = unlimited
             "AppleDelaySeconds": "30",
-            "PathtoFFmpegGlobal": "/usr/bin/",
+            "PathtoFFmpegGlobal": ffmpeg_dir,
             "NotifyFolders": "/video/dropbox",
             "HelpFontSize": "10",
         }
