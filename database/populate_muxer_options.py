@@ -1,131 +1,77 @@
-import subprocess
-import sqlite3
+#!/usr/bin/env python3
+"""Stage 5: collect muxer-specific AVOptions and named values."""
+import argparse
 import re
+import sqlite3
+import subprocess
+import sys
+from pathlib import Path
+from contextlib import closing
+from ffmpeg_db_builder import DEFAULT_DB, run_ffmpeg
 
-def get_all_muxers():
-    result = subprocess.run(["ffmpeg", "-hide_banner", "-muxers"],
-                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    lines = result.stdout.splitlines()
-
-    muxers = []
-    for line in lines:
-        line = line.strip()
-        if not line or line.startswith("Muxers:") or line.startswith("------"):
-            continue
-        # Look for lines that begin with flags and a valid muxer name
-        parts = line.split()
-        if len(parts) >= 2:
-            muxer = parts[1]
-            # Avoid broken lines like '='
-            if muxer != "=" and muxer.isidentifier():
-                muxers.append(muxer)
-            else:
-                print(f"⚠️ Skipping suspicious muxer name: '{muxer}'")
-    return muxers
+from populate_encoder_options import parse_options
 
 
-def parse_muxer_help(muxer):
-    import re
-    print(f"🔍 Parsing muxer: {muxer}")
-
-    try:
-        result = subprocess.run(
-            ["ffmpeg", "-hide_banner", "-h", f"muxer={muxer}"],
-            stdout=subprocess.PIPE,
-            stderr=subprocess.STDOUT,
-            text=True,
-            check=True
-        )
-    except subprocess.CalledProcessError:
-        print(f"⚠ Failed to get help for muxer: {muxer}")
-        return []
-
-    output = result.stdout
-    lines = output.splitlines()
-    options_started = False
-    parsed_options = []
-
-    # Regex to match: -option <type> [E-flags] (range?) (default?) description
-    option_line = re.compile(r"^\s+-([^\s]+)\s+<(\w+)>.*?E.*?(?:\(.*?\))*\s*(.*)")
-    default_pattern = re.compile(r"\(default\s+([^)]+)\)")
-    range_pattern = re.compile(r"\(from\s+([^)]+)\)")
-
-    for line in lines:
-        if not options_started:
-            if "muxer AVOptions:" in line:
-                print("✅ Found 'muxer AVOptions:' block")
-                options_started = True
-            continue
-
-        if options_started:
-            if line.strip() == "":
-                break  # end of options section
-
-            match = option_line.match(line)
-            if not match:
-                continue
-
-            name = match.group(1).strip()
-            type_ = match.group(2).strip()
-            desc = match.group(3).strip()
-
-            default_match = default_pattern.search(desc)
-            range_match = range_pattern.search(desc)
-
-            default = default_match.group(1).strip() if default_match else ""
-            range_ = range_match.group(1).strip() if range_match else ""
-
-            parsed_options.append({
-                "muxer": muxer,
-                "name": name,
-                "type": type_,
-                "default": default,
-                "range": range_,
-                "description": desc
-            })
-
-    return parsed_options
-
-
+def populate(db, executable=None):
+    with closing(sqlite3.connect(db.resolve().as_uri() + '?mode=rw', uri=True)) as conn:
+        conn.execute('PRAGMA foreign_keys=ON')
+        info = conn.execute('SELECT executable, build_output FROM ffmpeg_build_info WHERE id=1').fetchone()
+        if not info:
+            raise ValueError('Missing Stage 1 build information')
+        executable = executable or info[0]
+        if run_ffmpeg(executable, '-version') != info[1]:
+            raise ValueError('FFmpeg build differs from Stage 1; rebuild Stage 1 first')
+        names = [r[0] for r in conn.execute('SELECT name FROM muxers ORDER BY name')]
+        if not names:
+            raise ValueError('No muxers in Stage 1 catalog')
+        options, values = [], []
+        for name in names:
+            output = run_ffmpeg(executable, '-hide_banner', '-h', f'muxer={name}')
+            if not re.search(r'^Muxer\s+' + re.escape(name) + r'\s+\[', output, re.M):
+                raise ValueError(f'Unexpected muxer help for {name}')
+            try:
+                opts, vals = parse_options(output)
+            except ValueError as exc:
+                raise ValueError(f'{name}: {exc}') from exc
+            options.extend((name, *row) for row in opts)
+            values.extend((name, *row) for row in vals)
+        if not options or not values:
+            raise ValueError('No options or named values parsed')
+        with conn:
+            conn.execute('BEGIN')
+            conn.execute('''CREATE TABLE IF NOT EXISTS muxer_options (
+                muxer TEXT NOT NULL REFERENCES muxers(name) ON DELETE CASCADE,
+                section TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL,
+                flags TEXT NOT NULL, default_value TEXT, minimum TEXT, maximum TEXT,
+                description TEXT NOT NULL, PRIMARY KEY(muxer, section, name))''')
+            conn.execute('''CREATE TABLE IF NOT EXISTS muxer_option_values (
+                muxer TEXT NOT NULL, section TEXT NOT NULL, option_name TEXT NOT NULL,
+                name TEXT NOT NULL, value TEXT, flags TEXT NOT NULL,
+                description TEXT NOT NULL, PRIMARY KEY(muxer, section, option_name, name),
+                FOREIGN KEY(muxer, section, option_name) REFERENCES muxer_options(muxer, section, name) ON DELETE CASCADE)''')
+            conn.execute('DELETE FROM muxer_option_values')
+            conn.execute('DELETE FROM muxer_options')
+            conn.executemany('INSERT INTO muxer_options VALUES (?,?,?,?,?,?,?,?,?)', options)
+            conn.executemany('INSERT INTO muxer_option_values VALUES (?,?,?,?,?,?,?)', values)
+            if conn.execute('PRAGMA integrity_check').fetchall() != [('ok',)] or conn.execute('PRAGMA foreign_key_check').fetchall():
+                raise ValueError('Database validation failed')
+        print(f'muxer_options: {len(options)}')
+        print(f'muxer_option_values: {len(values)}')
+        print(f'Stage 5 complete: {db}')
 
 
 def main():
-    conn = sqlite3.connect("ffmpeg_options.db")
-    cur = conn.cursor()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--db', type=Path, default=DEFAULT_DB)
+    parser.add_argument('--ffmpeg', default=None)
+    args = parser.parse_args()
+    try:
+        populate(args.db, args.ffmpeg)
+    except (OSError, sqlite3.Error, subprocess.SubprocessError, ValueError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
+    return 0
 
-    # DROP and recreate table
-    cur.execute("DROP TABLE IF EXISTS muxer_options")
-    cur.execute("""
-        CREATE TABLE muxer_options (
-            muxer TEXT,
-            name TEXT,
-            type TEXT,
-            "default" TEXT,
-            range TEXT,
-            description TEXT
-        )
-    """)
 
-    muxers = get_all_muxers()
-    print(f"Found {len(muxers)} muxers.")
-
-    total_opts = 0
-    for muxer in muxers:
-        opts = parse_muxer_help(muxer)
-        for opt in opts:
-            cur.execute('''
-                INSERT INTO muxer_options (muxer, name, type, "default", range, description)
-                VALUES (?, ?, ?, ?, ?, ?)
-            ''', (
-                opt["muxer"], opt["name"], opt["type"], opt["default"], opt["range"], opt["description"]
-            ))
-        if opts:
-            print(f"✔ Parsed {len(opts):2} options for muxer: {muxer}")
-        total_opts += len(opts)
-
-    conn.commit()
-    conn.close()
-    print(f"✅ Muxer options populated successfully with {total_opts} total options.")
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    sys.exit(main())

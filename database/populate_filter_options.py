@@ -1,114 +1,82 @@
-from pathlib import Path
+#!/usr/bin/env python3
+"""Stage 6: collect filter-specific AVOptions and named values."""
+import argparse
+import re
 import sqlite3
 import subprocess
-import re
+import sys
+from pathlib import Path
+from contextlib import closing
+from ffmpeg_db_builder import DEFAULT_DB, run_ffmpeg
 
-DB_PATH = Path("/opt/FreeFactory/database/ffmpeg_options.db")
-DEBUG_LOG = Path("populate_filter_options_debug.txt")
+from populate_encoder_options import parse_options
 
-def log(msg):
-    with DEBUG_LOG.open("a", encoding="utf-8") as f:
-        f.write(msg + "\n")
 
-def reset_log():
-    DEBUG_LOG.write_text("=== FFmpeg Filter Options Debug Log ===\n\n")
+def populate(db, executable=None):
+    with closing(sqlite3.connect(db.resolve().as_uri() + '?mode=rw', uri=True)) as conn:
+        conn.execute('PRAGMA foreign_keys=ON')
+        info = conn.execute('SELECT executable, build_output FROM ffmpeg_build_info WHERE id=1').fetchone()
+        if not info:
+            raise ValueError('Missing Stage 1 build information')
+        executable = executable or info[0]
+        if run_ffmpeg(executable, '-version') != info[1]:
+            raise ValueError('FFmpeg build differs from Stage 1; rebuild Stage 1 first')
+        names = [r[0] for r in conn.execute('SELECT name FROM filters ORDER BY name')]
+        if not names:
+            raise ValueError('No filters in Stage 1 catalog')
+        options, values = [], []
+        for name in names:
+            output = run_ffmpeg(executable, '-hide_banner', '-h', f'filter={name}')
+            if not re.search(r'^Filter\s+' + re.escape(name) + r'(?:\s|$)', output, re.M):
+                raise ValueError(f'Unexpected filter help for {name}')
+            try:
+                # Normalize filter option lines to the shared parser's syntax.
+                normalized = re.sub(r'^(\s+)([\w-]+)(\s+<[^>]+>\s+)', r'\1-\2\3', output, flags=re.M)
+                opts, vals = parse_options(normalized)
+            except ValueError as exc:
+                raise ValueError(f'{name}: {exc}') from exc
+            options.extend((name, *row) for row in opts)
+            values.extend((name, *row) for row in vals)
+        if not options or not values:
+            raise ValueError('No options or named values parsed')
+        original_count = len(values)
+        values = list(dict.fromkeys(values))
+        print(f"Removed {original_count - len(values)} duplicate values.")
+        with conn:
+            conn.execute('BEGIN')
+            conn.execute('''CREATE TABLE IF NOT EXISTS filter_options (
+                filter TEXT NOT NULL REFERENCES filters(name) ON DELETE CASCADE,
+                section TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL,
+                flags TEXT NOT NULL, default_value TEXT, minimum TEXT, maximum TEXT,
+                description TEXT NOT NULL, PRIMARY KEY(filter, section, name))''')
+            conn.execute('''CREATE TABLE IF NOT EXISTS filter_option_values (
+                filter TEXT NOT NULL, section TEXT NOT NULL, option_name TEXT NOT NULL,
+                name TEXT NOT NULL, value TEXT, flags TEXT NOT NULL,
+                description TEXT NOT NULL, PRIMARY KEY(filter, section, option_name, name),
+                FOREIGN KEY(filter, section, option_name) REFERENCES filter_options(filter, section, name) ON DELETE CASCADE)''')
+            conn.execute('DELETE FROM filter_option_values')
+            conn.execute('DELETE FROM filter_options')
+            conn.executemany('INSERT INTO filter_options VALUES (?,?,?,?,?,?,?,?,?)', options)
+            conn.executemany('INSERT INTO filter_option_values VALUES (?,?,?,?,?,?,?)', values)
+            if conn.execute('PRAGMA integrity_check').fetchall() != [('ok',)] or conn.execute('PRAGMA foreign_key_check').fetchall():
+                raise ValueError('Database validation failed')
+        print(f'filter_options: {len(options)}')
+        print(f'filter_option_values: {len(values)}')
+        print(f'Stage 6 complete: {db}')
 
-def get_filters():
-    result = subprocess.run(["ffmpeg", "-hide_banner", "-filters"], capture_output=True, text=True)
-    lines = result.stdout.splitlines()
-    filters = []
-    for line in lines:
-        match = re.match(r'^\s*[\.A-Z]+\s+([a-z0-9_]+)\s+', line)
-        if match:
-            filters.append(match.group(1))
-    log(f"[INFO] Found {len(filters)} filters")
-    return filters
 
-def parse_filter_help(filter_name):
-    result = subprocess.run(["ffmpeg", "-hide_banner", "-h", f"filter={filter_name}"],
-                            capture_output=True, text=True)
-    help_text = result.stdout
-    options = []
-    current_option = None
-    for line in help_text.splitlines():
-        if not line.strip():
-            continue
-        if m := re.match(r"^\s*(\S+)\s+<(\S+)>\s+(.*?)\s+(.*)", line):
-            name, opt_type, flags, desc = m.groups()
-            current_option = {
-                "name": name,
-                "type": opt_type,
-                "flags": flags,
-                "desc": desc.strip()
-            }
-            options.append(current_option)
-        elif current_option:
-            current_option["desc"] += " " + line.strip()
-    return options
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--db', type=Path, default=DEFAULT_DB)
+    parser.add_argument('--ffmpeg', default=None)
+    args = parser.parse_args()
+    try:
+        populate(args.db, args.ffmpeg)
+    except (OSError, sqlite3.Error, subprocess.SubprocessError, ValueError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
+    return 0
 
-def extract_default_and_range(desc):
-    default = ""
-    range_ = ""
-    if m := re.search(r"\(default ([^)]+)\)", desc):
-        default = m.group(1)
-    if m := re.search(r"\(from ([^)]+)\)", desc):
-        range_ = "from " + m.group(1)
-    if m := re.search(r"\(from [^)]+ to [^)]+\)", desc):
-        range_ = m.group(0)[1:-1]
-    return default, range_
 
-def clean_description(desc):
-    # Remove flag groups like ..FV..... or ..F.A......
-    return re.sub(r"\s*[\.A-Z]{6,}\s*", " ", desc).strip()
-
-def rebuild_filter_options_table(cursor):
-    cursor.execute("DROP TABLE IF EXISTS filter_options")
-    cursor.execute("VACUUM")
-    cursor.execute("""
-        CREATE TABLE filter_options (
-            filter TEXT,
-            name TEXT,
-            type TEXT,
-            "default" TEXT,
-            range TEXT,
-            description TEXT
-        )
-    """)
-
-def populate_database():
-    reset_log()
-    conn = sqlite3.connect(DB_PATH)
-    cur = conn.cursor()
-    rebuild_filter_options_table(cur)
-
-    filters = get_filters()
-    rows = []
-    skipped = 0
-
-    for filt in filters:
-        try:
-            options = parse_filter_help(filt)
-        except Exception as e:
-            log(f"[ERROR] Failed to parse help for filter '{filt}': {e}")
-            skipped += 1
-            continue
-
-        for opt in options:
-            default, range_ = extract_default_and_range(opt["desc"])
-            description = clean_description(opt["desc"])
-            row = (filt, opt["name"], opt["type"], default, range_, description)
-            rows.append(row)
-            log(f"[ROW] {row[:3]}... Desc: {description[:60]}")
-
-    cur.executemany("""
-        INSERT INTO filter_options (filter, name, type, "default", range, description)
-        VALUES (?, ?, ?, ?, ?, ?)
-    """, rows)
-
-    conn.commit()
-    conn.close()
-
-    log(f"\n[SUMMARY] Inserted {len(rows)} rows. Skipped {skipped} filters.")
-
-if __name__ == "__main__":
-    populate_database()
+if __name__ == '__main__':
+    sys.exit(main())

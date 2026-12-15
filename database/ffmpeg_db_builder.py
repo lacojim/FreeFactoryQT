@@ -1,208 +1,122 @@
-# To rebuild the FFmpeg commands database, run the following scripts:
-# Run in this order:
-# ffmpeg_db_builder.py --mode update|rebuild
-# codecs_capabilities_parser.py
-# update_encoder_options_fields.py
-# muxers_capabilities_parser.py
-# filters_options_parser.py
-#
-
+#!/usr/bin/env python3
+"""Stage 1: build a fresh FFmpeg capability catalog. Never overwrite a database."""
 import argparse
+import os
+import re
 import sqlite3
 import subprocess
-import re
+import sys
 from pathlib import Path
+from datetime import datetime, timezone
 
-DB_NAME = "ffmpeg_options.db"
+DEFAULT_DB = Path('/opt/FreeFactory/database/ffmpeg_options.db')
+MEDIA = {'V':'video', 'A':'audio', 'S':'subtitle', 'D':'data', 'T':'attachment'}
 
-def run_ffmpeg_command(args):
-    if "-hide_banner" not in args:
-        args.insert(1, "-hide_banner")
-    result = subprocess.run(args, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    return result.stdout
+SCHEMA = '''
+CREATE TABLE codecs (name TEXT PRIMARY KEY, type TEXT NOT NULL, encoder INTEGER NOT NULL, decoder INTEGER NOT NULL, flags TEXT NOT NULL, description TEXT NOT NULL);
+CREATE TABLE encoders (name TEXT PRIMARY KEY, type TEXT NOT NULL, codec TEXT REFERENCES codecs(name), flags TEXT NOT NULL, description TEXT NOT NULL);
+CREATE TABLE filters (name TEXT PRIMARY KEY, type TEXT NOT NULL, flags TEXT NOT NULL, inputs TEXT NOT NULL, outputs TEXT NOT NULL, description TEXT NOT NULL);
+CREATE TABLE muxers (name TEXT PRIMARY KEY, flags TEXT NOT NULL, description TEXT NOT NULL);
+CREATE TABLE bitstream_filters (name TEXT PRIMARY KEY, description TEXT);
+CREATE TABLE pixel_formats (name TEXT PRIMARY KEY, nb_components INTEGER NOT NULL, bits_per_pixel INTEGER NOT NULL, flags TEXT NOT NULL, bit_depths TEXT NOT NULL);
+CREATE TABLE ffmpeg_build_info (id INTEGER PRIMARY KEY CHECK(id=1), executable TEXT NOT NULL, version TEXT NOT NULL, build_output TEXT NOT NULL, built_at TEXT NOT NULL);
+'''
 
+def run_ffmpeg(executable, *args):
+    return subprocess.run([executable, *args], check=True, stdout=subprocess.PIPE,
+                          stderr=subprocess.PIPE, text=True,
+                          env={**os.environ, 'LC_ALL':'C'}).stdout
 
-def create_tables(conn):
-    cursor = conn.cursor()
-    cursor.execute("DROP TABLE IF EXISTS codecs")
-    cursor.execute("DROP TABLE IF EXISTS filters")
-    cursor.execute("DROP TABLE IF EXISTS muxers")
-    cursor.execute("DROP TABLE IF EXISTS bitstream_filters")
-    cursor.execute("DROP TABLE IF EXISTS pixel_formats")
-
-    cursor.execute("""
-        CREATE TABLE codecs (
-            name TEXT PRIMARY KEY,
-            type TEXT,
-            encoder BOOLEAN,
-            decoder BOOLEAN,
-            description TEXT
-        )
-    """)
-    cursor.execute("""
-        CREATE TABLE filters (
-            name TEXT PRIMARY KEY,
-            type TEXT,
-            description TEXT
-        )
-    """)
-    cursor.execute("""
-        CREATE TABLE muxers (
-            name TEXT PRIMARY KEY,
-            description TEXT
-        )
-    """)
-    cursor.execute("""
-        CREATE TABLE bitstream_filters (
-            name TEXT PRIMARY KEY,
-            description TEXT
-        )
-    """)
-    cursor.execute("""
-        CREATE TABLE pixel_formats (
-            name TEXT PRIMARY KEY,
-            nb_components INTEGER,
-            bits_per_pixel INTEGER,
-            flags TEXT,
-            description TEXT
-        )
-    """)
-    conn.commit()
-
-def parse_codecs(output, conn, update_only=False):
-    cursor = conn.cursor()
+def matches(output, pattern):
     for line in output.splitlines():
-        line = line.strip()
-        if not line or line.startswith('=') or line.lower().startswith('codecs'):
-            continue
-        if len(line) < 10:
-            continue
-        flags = line[:7].strip()
-        rest = line[7:].strip()
-        parts = rest.split(None, 1)
-        if len(parts) != 2:
-            continue
-        name, desc = parts
-        if name == '=':
-            continue
-        codec_type = 'video' if 'V' in flags else 'audio' if 'A' in flags else 'subtitle' if 'S' in flags else 'data' if 'D' in flags else 'other'
-        decoder = 'D' in flags
-        encoder = 'E' in flags
-        try:
-            if update_only:
-                cursor.execute("INSERT OR IGNORE INTO codecs VALUES (?, ?, ?, ?, ?)", (name, codec_type, encoder, decoder, desc))
-            else:
-                cursor.execute("INSERT INTO codecs VALUES (?, ?, ?, ?, ?)", (name, codec_type, encoder, decoder, desc))
-        except sqlite3.IntegrityError:
-            continue
-    conn.commit()
-
-
-
-def parse_filters(output, conn, update_only=False):
-    cursor = conn.cursor()
-    for line in output.splitlines():
-        line = line.strip()
-        if not line or line.startswith('=') or line.lower().startswith('filters'):
-            continue
-        if re.match(r'^[ TSCAVN\.\|]{3}\s+\S', line):
-            parts = line.strip().split(None, 2)
-            if len(parts) < 3:
-                continue
-            flags, name, desc = parts
-            if name == '=':
-                continue
-            filter_type = 'video' if 'V' in flags else 'audio' if 'A' in flags else 'other'
-            try:
-                if update_only:
-                    cursor.execute("INSERT OR IGNORE INTO filters VALUES (?, ?, ?)", (name, filter_type, desc))
-                else:
-                    cursor.execute("INSERT INTO filters VALUES (?, ?, ?)", (name, filter_type, desc))
-            except sqlite3.IntegrityError:
-                continue
-    conn.commit()
-
-
-def parse_muxers(output: str, conn: sqlite3.Connection, update_only=False):
-    cursor = conn.cursor()
-    if not update_only:
-        cursor.execute("DROP TABLE IF EXISTS muxers")
-        cursor.execute("CREATE TABLE muxers (name TEXT PRIMARY KEY, description TEXT)")
-
-    muxer_line_pattern = re.compile(r"^\s*([ D][ E][a-z]?)\s+(\S+)\s+(.*)$")
-
-    for line in output.splitlines():
-        match = muxer_line_pattern.match(line)
+        match = re.fullmatch(pattern, line.strip())
         if match:
-            flags, name, desc = match.groups()
-            cursor.execute("INSERT OR IGNORE INTO muxers VALUES (?, ?)", (name, desc))
+            yield match.groups()
 
-    conn.commit()
+def parse_codecs(output):
+    return [(name, MEDIA.get(flags[2], 'other'), int(flags[1]=='E'), int(flags[0]=='D'), flags, desc)
+            for flags,name,desc in matches(output, r'([D.][E.][VASDT.][A-Z.]{3})\s+([\w-]+)\s+(.+)')]
 
+def parse_encoders(output, codecs):
+    rows = []
+    for flags,name,desc in matches(output, r'([VAS][A-Z.]{5})\s+([\w-]+)\s+(.+)'):
+        match = re.search(r'\(codec ([\w-]+)\)\s*$', desc)
+        codec = match.group(1) if match else name
+        rows.append((name, MEDIA[flags[0]], codec if codec in codecs else None, flags, desc))
+    return rows
 
-def parse_bsfs(output, conn, update_only=False):
-    cursor = conn.cursor()
-    for line in output.splitlines():
-        line = line.strip()
-        if not line or line.startswith('Bitstream filters') or line.startswith('='):
-            continue
-        parts = line.split(None, 1)
-        name = parts[0]
-        desc = parts[1] if len(parts) > 1 else ''
+def parse_filters(output):
+    rows = []
+    for flags,name,inputs,outputs,desc in matches(output, r'([T.][S.][C.]?)\s+([\w-]+)\s+([AVN|]+)->([AVN|]+)\s+(.+)'):
+        signature = inputs + outputs
+        kind = 'mixed' if 'A' in signature and 'V' in signature else 'audio' if 'A' in signature else 'video' if 'V' in signature else 'dynamic' if 'N' in signature else 'other'
+        rows.append((name,kind,flags,inputs,outputs,desc))
+    return rows
+
+def parse_muxers(output):
+    return [(name,flags,desc) for flags,name,desc in matches(output, r'(D?E(?:d)?)\s+([\w,.-]+)\s+(.+)')]
+
+def parse_bsfs(output):
+    return [(line.strip(),None) for line in output.splitlines() if re.fullmatch(r'[\w-]+',line.strip())]
+
+def parse_pix_fmts(output):
+    return [(name,int(components),int(bpp),flags,depths) for flags,name,components,bpp,depths in matches(output,r'([I.][O.][H.][P.][B.])\s+([\w-]+)\s+(\d+)\s+(\d+)\s+([\d-]+)')]
+
+def build(db, executable):
+    version = run_ffmpeg(executable, '-version')
+    if not version.startswith('ffmpeg version '):
+        raise ValueError('Unexpected FFmpeg version output')
+    def query(option):
+        return run_ffmpeg(executable, '-hide_banner', option)
+    codecs = parse_codecs(query('-codecs'))
+    tables = {
+        'codecs': codecs,
+        'encoders': parse_encoders(query('-encoders'), {row[0] for row in codecs}),
+        'filters': parse_filters(query('-filters')),
+        'muxers': parse_muxers(query('-muxers')),
+        'bitstream_filters': parse_bsfs(query('-bsfs')),
+        'pixel_formats': parse_pix_fmts(query('-pix_fmts')),
+        'ffmpeg_build_info': [(1, executable, version.splitlines()[0], version, datetime.now(timezone.utc).isoformat())],
+    }
+    for name, rows in tables.items():
+        if not rows:
+            raise ValueError(f'No rows parsed for {name}')
+    # Exclusive creation prevents accidental destruction of an existing catalog.
+    db.touch(exist_ok=False)
+    try:
+        conn = sqlite3.connect(db)
         try:
-            if update_only:
-                cursor.execute("INSERT OR IGNORE INTO bitstream_filters VALUES (?, ?)", (name, desc))
-            else:
-                cursor.execute("INSERT INTO bitstream_filters VALUES (?, ?)", (name, desc))
-        except sqlite3.IntegrityError:
-            continue
-    conn.commit()
-
-
-def parse_pix_fmts(output, conn, update_only=False):
-    cursor = conn.cursor()
-    parsing = False
-    for line in output.splitlines():
-        line = line.strip()
-        if not line or line.startswith("Pixel formats") or line.startswith("FLAGS") or line.startswith("-----"):
-            continue
-        match = re.match(r"^(\S+)\s+(\S+)\s+(\d+)\s+(\d+)\s+([\d\-]+)$", line)
-        if not match:
-            continue
-        flags, name, nb_components, bpp, bit_depths = match.groups()
-        description = f"bit_depths={bit_depths}"  # Fake desc for compatibility
-        try:
-            if update_only:
-                cursor.execute("INSERT OR IGNORE INTO pixel_formats VALUES (?, ?, ?, ?, ?)",
-                               (name, int(nb_components), int(bpp), flags, description))
-            else:
-                cursor.execute("INSERT INTO pixel_formats VALUES (?, ?, ?, ?, ?)",
-                               (name, int(nb_components), int(bpp), flags, description))
-        except (sqlite3.IntegrityError, ValueError):
-            continue
-    conn.commit()
-
+            conn.execute('PRAGMA foreign_keys=ON')
+            conn.executescript(SCHEMA)
+            with conn:
+                for name, rows in tables.items():
+                    placeholders = ','.join('?' for _ in rows[0])
+                    conn.executemany(f'INSERT INTO {name} VALUES ({placeholders})', rows)
+                if conn.execute('PRAGMA integrity_check').fetchall() != [('ok',)]:
+                    raise ValueError('SQLite integrity check failed')
+                if conn.execute('PRAGMA foreign_key_check').fetchall():
+                    raise ValueError('Foreign key check failed')
+        finally:
+            conn.close()
+    except BaseException:
+        db.unlink(missing_ok=True)
+        raise
+    for name, rows in tables.items():
+        print(f'{name}: {len(rows)}')
+    print(f'Stage 1 complete: {db}')
 
 def main():
-    parser = argparse.ArgumentParser(description="Populate FFmpeg options into SQLite database.")
-    parser.add_argument("--mode", choices=["rebuild", "update"], required=True, help="Database mode: rebuild or update")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--db', type=Path, default=DEFAULT_DB)
+    parser.add_argument('--ffmpeg', default='ffmpeg')
+    parser.add_argument('--mode', choices=['rebuild'], default='rebuild', help='Accepted for the existing rebuild driver')
     args = parser.parse_args()
+    try:
+        build(args.db, args.ffmpeg)
+    except (OSError, subprocess.SubprocessError, sqlite3.Error, ValueError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
+    return 0
 
-    db_path = Path(DB_NAME)
-    conn = sqlite3.connect(DB_NAME)
-
-    if args.mode == "rebuild":
-        create_tables(conn)
-
-    # Pull and parse data
-    parse_codecs(run_ffmpeg_command(["ffmpeg", "-codecs"]), conn, update_only=(args.mode == "update"))
-    parse_filters(run_ffmpeg_command(["ffmpeg", "-filters"]), conn, update_only=(args.mode == "update"))
-    parse_muxers(run_ffmpeg_command(["ffmpeg", "-muxers"]), conn, update_only=(args.mode == "update"))
-    parse_bsfs(run_ffmpeg_command(["ffmpeg", "-bsfs"]), conn, update_only=(args.mode == "update"))
-    parse_pix_fmts(run_ffmpeg_command(["ffmpeg", "-pix_fmts"]), conn, update_only=(args.mode == "update"))
-
-    conn.close()
-    print(f"FFmpeg option database updated in {DB_NAME} (mode: {args.mode}).")
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    sys.exit(main())

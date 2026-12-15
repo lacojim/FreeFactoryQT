@@ -1,126 +1,80 @@
 #!/usr/bin/env python3
-
-import subprocess
+"""Stage 7: collect bitstream filter-specific AVOptions and named values."""
+import argparse
+import re
 import sqlite3
-import re
-
-DB_PATH = "ffmpeg_options.db"  # Adjust path as needed
-
-def get_all_bsf_names():
-    result = subprocess.run(["ffmpeg", "-hide_banner", "-bsfs"], stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
-    return [line.strip().split()[0] for line in result.stdout.splitlines() if line.strip() and not line.startswith("Bitstream filters:")]
-
-import re
 import subprocess
+import sys
+from pathlib import Path
+from contextlib import closing
+from ffmpeg_db_builder import DEFAULT_DB, run_ffmpeg
 
-import subprocess
-import re
-
-def parse_bsf_help(bsf):
-    print(f"🔍 Parsing bitstream filter: {bsf}")
-
-    result = subprocess.run(
-        ["ffmpeg", "-hide_banner", "-h", f"bsf={bsf}"],
-        stdout=subprocess.PIPE,
-        stderr=subprocess.STDOUT,
-        text=True
-    )
-
-    output = result.stdout
-    lines = output.splitlines()
-    parsed_options = []
-    options_started = False
-
-    option_line = re.compile(
-        r'^\s*-(?P<name>[a-zA-Z0-9_]+)\s+<(?P<type>[^>]+)>\s+.*?\.\.\..*?\s*(?P<desc>.*)'
-    )
-    default_pattern = re.compile(r'\(default\s+([^)]+)\)')
-    range_pattern = re.compile(r'\(from\s+([^)]+)\)')
-
-    for line in lines:
-        if not options_started:
-            if "AVOptions:" in line:
-                options_started = True
-            continue
-
-        if options_started:
-            match = option_line.match(line)
-            if not match:
-                continue
-
-            name = match.group("name")
-            typ = match.group("type")
-            desc = match.group("desc")
-
-            default_match = default_pattern.search(desc)
-            range_match = range_pattern.search(desc)
-
-            default = default_match.group(1).strip() if default_match else ""
-            range_ = range_match.group(1).strip() if range_match else ""
-
-            parsed_options.append({
-                "bsf": bsf,
-                "name": name,
-                "type": typ,
-                "default": default,
-                "range": range_,
-                "description": desc.strip()
-            })
-
-    if not parsed_options:
-        print(f"⚠ No options found for BSF: {bsf}")
-
-    return parsed_options
+from populate_encoder_options import parse_options
 
 
+def populate(db, executable=None):
+    with closing(sqlite3.connect(db.resolve().as_uri() + '?mode=rw', uri=True)) as conn:
+        conn.execute('PRAGMA foreign_keys=ON')
+        info = conn.execute('SELECT executable, build_output FROM ffmpeg_build_info WHERE id=1').fetchone()
+        if not info:
+            raise ValueError('Missing Stage 1 build information')
+        executable = executable or info[0]
+        if run_ffmpeg(executable, '-version') != info[1]:
+            raise ValueError('FFmpeg build differs from Stage 1; rebuild Stage 1 first')
+        names = [r[0] for r in conn.execute('SELECT name FROM bitstream_filters ORDER BY name')]
+        if not names:
+            raise ValueError('No bitstream filters in Stage 1 catalog')
+        options, values = [], []
+        for name in names:
+            output = run_ffmpeg(executable, '-hide_banner', '-h', f'bsf={name}')
+            if not re.search(r'^Bit stream filter\s+' + re.escape(name) + r'(?:\s|$)', output, re.M):
+                raise ValueError(f'Unexpected bitstream filter help for {name}')
+            try:
+                opts, vals = parse_options(output)
+            except ValueError as exc:
+                raise ValueError(f'{name}: {exc}') from exc
+            options.extend((name, *row) for row in opts)
+            values.extend((name, *row) for row in vals)
+        if not options or not values:
+            raise ValueError('No options or named values parsed')
+        original_count = len(values)
+        values = list(dict.fromkeys(values))
+        print(f"Removed {original_count - len(values)} duplicate values.")
+        with conn:
+            conn.execute('BEGIN')
+            conn.execute('''CREATE TABLE IF NOT EXISTS bsf_options (
+                bsf TEXT NOT NULL REFERENCES bitstream_filters(name) ON DELETE CASCADE,
+                section TEXT NOT NULL, name TEXT NOT NULL, type TEXT NOT NULL,
+                flags TEXT NOT NULL, default_value TEXT, minimum TEXT, maximum TEXT,
+                description TEXT NOT NULL, PRIMARY KEY(bsf, section, name))''')
+            conn.execute('''CREATE TABLE IF NOT EXISTS bsf_option_values (
+                bsf TEXT NOT NULL, section TEXT NOT NULL, option_name TEXT NOT NULL,
+                name TEXT NOT NULL, value TEXT, flags TEXT NOT NULL,
+                description TEXT NOT NULL, PRIMARY KEY(bsf, section, option_name, name),
+                FOREIGN KEY(bsf, section, option_name) REFERENCES bsf_options(bsf, section, name) ON DELETE CASCADE)''')
+            conn.execute('DELETE FROM bsf_option_values')
+            conn.execute('DELETE FROM bsf_options')
+            conn.executemany('INSERT INTO bsf_options VALUES (?,?,?,?,?,?,?,?,?)', options)
+            conn.executemany('INSERT INTO bsf_option_values VALUES (?,?,?,?,?,?,?)', values)
+            if conn.execute('PRAGMA integrity_check').fetchall() != [('ok',)] or conn.execute('PRAGMA foreign_key_check').fetchall():
+                raise ValueError('Database validation failed')
+        print(f'bsf_options: {len(options)}')
+        print(f'bsf_option_values: {len(values)}')
+        print(f'Stage 7 complete: {db}')
 
 
 def main():
-    import sqlite3
-
-    conn = sqlite3.connect("ffmpeg_options.db")
-    cur = conn.cursor()
-
-    # Drop and recreate the table if needed
-    cur.execute("DROP TABLE IF EXISTS bitstream_filter_options")
-    cur.execute("""
-        CREATE TABLE bitstream_filter_options (
-            bsf TEXT,
-            name TEXT,
-            type TEXT,
-            "default" TEXT,
-            range TEXT,
-            description TEXT
-        )
-    """)
-
-    bsfs = get_all_bsf_names()
-    print(f"Found {len(bsfs)} bitstream filters.")
-
-    for bsf in bsfs:
-        opts = parse_bsf_help(bsf)
-
-        # ✅ SAFETY CHECK GOES HERE
-        if not opts:
-            print(f"⚠ No options found for {bsf}")
-            continue
-
-        for opt in opts:
-            cur.execute("""
-                INSERT INTO bitstream_filter_options (bsf, name, type, "default", range, description)
-                VALUES (?, ?, ?, ?, ?, ?)
-            """, (
-                opt["bsf"], opt["name"], opt["type"], opt["default"], opt["range"], opt["description"]
-            ))
-
-    conn.commit()
-    conn.close()
-    print("✅ Bitstream filter options populated successfully.")
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--db', type=Path, default=DEFAULT_DB)
+    parser.add_argument('--ffmpeg', default=None)
+    args = parser.parse_args()
+    try:
+        populate(args.db, args.ffmpeg)
+    except (OSError, sqlite3.Error, subprocess.SubprocessError, ValueError) as exc:
+        print(f'ERROR: {exc}', file=sys.stderr)
+        return 1
+    return 0
 
 
-
-
-
-
-if __name__ == "__main__":
-    main()
+if __name__ == '__main__':
+    sys.exit(main())
