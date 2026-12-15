@@ -3,6 +3,32 @@ All notable changes to this project will be documented in this file.
 
 This project loosely follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.80-dev] - 2026-12-13
+
+### Added
+- Integrated the SQLite FFmpeg options database into FreeFactoryQt. Only a year late. :D
+- Added a ten-stage database rebuild system generating 21 tables based on the installed FFmpeg build.
+- Added `rebuilddb.sh` for command-line database rebuilding.
+- Added FFmpeg Database Management to the Global tab with status, rebuild, and log viewer controls.
+- Added automatic startup validation, mandatory rebuilding of missing or invalid databases, and rebuild recommendations when the FFmpeg build changes.
+- Added a modal rebuild dialog with live progress output.
+- Added automatic backups, logging, integrity validation, concurrent rebuild protection, and atomic database replacement.
+- Added database-driven encoder preset and profile discovery with supplemental definitions and validation.
+- Added muxer-to-codec compatibility discovery using the FFmpeg shared-library API.
+- Added global FFmpeg options and associated named values to the database.
+- Added a Flag Builders tab with five reusable drag-and-drop flag editors supporting ordering, descriptions, and generated flag previews.
+- Added hyperlink navigation from GOP/Frame Control to Timing Controls.
+
+### Changed
+- Completely redesigned the FFmpeg database schema and builder scripts.
+- Replaced hardcoded encoder presets and profiles with SQLite queries.
+- Replaced legacy flag checkboxes and management code with database-driven editors while retaining editable collectors and Factory compatibility.
+- Replaced brute-force encoder compatibility probing with shared-library queries.
+- Relocated the database, backups, and logs to `/var/lib/freefactory/`, with shared access through the `freefactory` system group.
+- Increased GUI font sizes to improve readability.
+- Updated the FFmpeg database README.
+
+
 ## [1.1.79-dev] - 2026-12-07
 
 ### Added
