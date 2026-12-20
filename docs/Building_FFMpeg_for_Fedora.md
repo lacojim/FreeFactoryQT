@@ -6,12 +6,12 @@ First, you will need to download the sourcecode for the latest FFMpeg.
 
 ```
 cd ~/Downloads
-wget https://ffmpeg.org/releases/ffmpeg-9.0.tar.xz
+wget https://ffmpeg.org/releases/ffmpeg-9.1.tar.xz
 ```
 Then extract the archive in a place you want to build it. 
 ```
-tar -xf ffmpeg-9.0.tar.xz
-cd ffmpeg-9.0
+tar -xf ffmpeg-9.1.tar.xz
+cd ffmpeg-9.1
 ```
 
 Building FFMpeg requires a ton of dependencies in the form of -devel packages. These will need to be installed before attempting to build ffmpeg with the following configure script. 
@@ -31,10 +31,19 @@ Configure Options for Fedora 43:
 Other Optional configure options:
 --enable-libplacebo --enable-whisper --enable-chromaprint
 
+Building FFmpeg with Blackmagic Decklink Support:
+You must first download the Decklink SDK. Decompress somewhere you have permissions to do so, ie /home/YOUR_USER_NAME/.
+
+Add these lines to the configure command:
+```
+--enable-decklink --extra-cflags="-I/home/YOUR_USER_NAME/DeckLinkSDK/Linux/include" --extra-cxxflags="-I/home/YOUR_USER_NAME/DeckLinkSDK/Linux/include" --enable-nonfree
+```
+
+
 Once configure has completed hopefully without errors, you can then build it.
 
 ```
-make -jN ; make install
+make -jN ; sudo make install
 ```
 The -jN flag is how many CPU threads you want the compiler to use.
 
