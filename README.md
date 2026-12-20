@@ -283,5 +283,6 @@ These would be stored under the `Manual Output Ops` field in your Factory, and s
 > FreeFactoryQT and the FreeFactory Conversion Service are **completely independent** with the exception of core.py which is shared:
 > - Use the GUI for hands-on or dropzone-based encoding
 > - Use the service for fully automated background workflows
-
 ---
+
+For questions or ideas, you may contact me using lacojim at gmail. 
