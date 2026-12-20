@@ -48,6 +48,29 @@ FreeFactory makes sharing encoding setups easy: import a Factory, update the Out
 ---
 
 ## What's New
+- **2026-12-19**
+
+- Added real-time Internal Factory output to FFplay and Blackmagic DeckLink, alongside existing file rendering.
+- Added live audio and video delivery through an uncompressed NUT pipeline, supporting multiple inputs, filters, and FFplay monitoring modes without intermediate files.
+- Added DeckLink device discovery and output format validation, including fractional frame rates. Progressive modes are currently supported; requires a DeckLink-enabled FFmpeg build. There are instructions how to do this in the Docs folder.
+- Added a Stop button for live Internal Factory playback.
+- Added a warning for Internal Factories writing to disk if there is no Duration set.
+- Added Mandelbrot fractal animation and frame cadence test Factory examples.
+- Added `setup.sh` to configure shared database directories and permissions for Git installations.
+
+- **2026-12-13**
+- Integrated the SQLite FFmpeg options database into FreeFactoryQt. Only a year late. :D
+- Added a ten-stage database rebuild system generating 21 tables based on the installed FFmpeg build.
+- Added `rebuilddb.sh` for command-line database rebuilding.
+- Added FFmpeg Database Management to the Global tab with status, rebuild, and log viewer controls.
+- Added automatic startup validation, mandatory rebuilding of missing or invalid databases, and rebuild recommendations when the FFmpeg build changes.
+- Added a modal rebuild dialog with live progress output.
+- Added automatic backups, logging, integrity validation, concurrent rebuild protection, and atomic database replacement.
+- Added database-driven encoder preset and profile discovery with supplemental definitions and validation.
+- Added muxer-to-codec compatibility discovery using the FFmpeg shared-library API.
+- Added global FFmpeg options and associated named values to the database.
+- Added a Flag Builders tab with five reusable drag-and-drop flag editors supporting ordering, descriptions, and generated flag previews.
+- Added hyperlink navigation from GOP/Frame Control to Timing Controls.
 
 - **2026-11-21** Introducing the `freefactory` command-line utility, backed by the shared `factory_operations.py` library!
 
@@ -115,22 +138,7 @@ This utility will gradually be expanded to include more functionality such as po
  - **2026-11-08** Redesigned the output section of the Factory Builder into four tabs. **Final Output and Dropbox**, **Manual Options**, **Timing Controls** and **Factory Management**. See changelog for more details.
    
    <img width="852" height="277" alt="image" src="https://github.com/user-attachments/assets/e1a0fe02-e7c1-42da-99df-2f08ba546cb0" />
-
- - **2026-06-27** Added **Timecode Mode** and **Start Timecode** controls to the **Advanced Video** tab. Timecode Mode provides three options: **Default**, **DF (Drop Frame)**, and **NDF (Non-Drop Frame)**. Selecting DF or NDF automatically formats the Start Timecode field using the appropriate separator (semicolon or colon) and allows the starting timecode to be customized.
- - By default, FFmpeg writes MXF files using **Non-Drop Frame (NDF)** timecode unless the `-timecode` option is specified. This can cause compatibility issues with some professional broadcast playout systems that expect **Drop Frame (DF)** timecode. The new Timecode controls allow this behavior to be overridden without using **Manual Output Options**.
- - Timecode is stored as container metadata and can therefore be modified without re-encoding the video or audio. When used with **Video Copy** (`-c:v copy`) and **Audio Copy** (`-c:a copy`), FreeFactory can update the starting timecode by remuxing the file, producing an almost instantaneous conversion with no loss of quality.
-- **2026-05-23** Added CRF (Constant Rate Factor) support to the Video tab. Fixed Preview crash when Analysis Reports are enabled. Added **Factory Summary** bar at the bottom of the Factory Builder tab.
-- **2026-05-10** Added Audio and Video analysis. Audio portition is working now. What this can do for example is when correcting audio levels for Broadcast (-24LUFS) or YouTube (-16LUFS), it will scan the file first and build a table of the levels, then on the final pass it will use those anaylized numbers for the full correction, while keeping dynamic range. For now, loudnorm and volumedetect (volumedetect is report only) are supported.This has been a long overdue feature and needed badly for correcting audio on files in our playback server at work. Fix it at the source instead of relying on automatic audio levelers which induce pumping or breathing effects when working.
-  
-  <img width="818" height="224" alt="image" src="https://github.com/user-attachments/assets/5834e189-ea46-407a-ab9c-2bdb79d0e0e8" />
-
-As you can see in the photo, you first set the filter to something close to what you need, this is the reference point. Once FreeFactory via FFMpeg runs the analysis on the file, it will replace the filter (behind the scenes) with the new filter command then renders the file with the new parameters. So the filter becomes similar to this:
-
-   ```bash
-   -af loudnorm=I=-16:TP=-1.5:LRA=11:measured_I=...:measured_TP=...:measured_LRA=...:measured_thresh=...:offset=...:linear=true
-   ```
-This feature also allows for creating a report text file so you may see the full analysis report for your input file(s). This file gets saved into the Output Directory.  **NOTE:** If Report is checked, it ONLY creates the analysis report and does not render any files. The checkbox is read in real time and is NOT saved in the Factory file.
-
+ 
 ---
 
 ## 🖥️ Installation
