@@ -1,6 +1,6 @@
-# To build your own version of FFMpeg on Fedora Linux from sourcecode that is very feature rich, just follow these instructions:
+# To build your own version of FFmpeg on Fedora Linux from sourcecode that is very feature rich, just follow these instructions:
 
-## ***Important:*** You may not distribute your own non-free binary builds of FFMpeg.
+## ***Important:*** You may not distribute your own non-free binary builds of FFmpeg.
 
 First, you will need to download the sourcecode for the latest FFMpeg. 
 
@@ -32,7 +32,7 @@ Other Optional configure options:
 --enable-libplacebo --enable-whisper --enable-chromaprint
 
 Building FFmpeg with Blackmagic Decklink Support:
-You must first download the Decklink SDK. Decompress somewhere you have permissions to do so, ie /home/YOUR_USER_NAME/.
+You must first download the Blackmagic Decklink SDK. Decompress somewhere you have permissions to do so, ie /home/YOUR_USER_NAME/.
 
 Add these lines to the configure command:
 ```
