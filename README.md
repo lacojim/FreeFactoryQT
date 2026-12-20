@@ -285,4 +285,4 @@ These would be stored under the `Manual Output Ops` field in your Factory, and s
 > - Use the service for fully automated background workflows
 ---
 
-For questions or ideas, you may contact me using lacojim at gmail. 
+For questions or ideas, you may contact me using lacojim at gmail dot com. 
