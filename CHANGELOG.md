@@ -3,6 +3,23 @@ All notable changes to this project will be documented in this file.
 
 This project loosely follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.90-dev] - 2026-12-19
+
+### Added
+- Added real-time Internal Factory output to FFplay and Blackmagic DeckLink, alongside existing file rendering.
+- Added live audio and video delivery through an uncompressed NUT pipeline, supporting multiple inputs, filters, and FFplay monitoring modes without intermediate files.
+- Added DeckLink device discovery and output format validation, including fractional frame rates. Progressive modes are currently supported; requires a DeckLink-enabled FFmpeg build.
+- Added a Stop button for live Internal Factory playback.
+- Added Mandelbrot fractal animation and frame cadence test Factory examples.
+- Added `setup.sh` to configure shared database directories and permissions for Git installations.
+
+### Changed
+- Automatic discovery of the installed FFmpeg executable for new configurations.
+- Verified database generation with FFmpeg 7.1.5, 8.1.1, and 9.1.
+- Expanded both Start Offset fields to accommodate millisecond precision.
+- Updated documentation for Factory Variables and FFmpeg Database Management.
+
+
 ## [1.1.80-dev] - 2026-12-13
 
 ### Added
