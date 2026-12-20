@@ -1,7 +1,7 @@
 # version.py – Central version definition for FreeFactoryQT.
 
 
-__version__ = "1.1.80-dev"
+__version__ = "1.1.90-dev"
 
 def get_version() -> str:
     # Returns the current FreeFactoryQT version string.

@@ -3,6 +3,13 @@
 set -Eeuo pipefail
 trap 'echo "[setup-notifyservice] error on line $LINENO (exit $?): $BASH_COMMAND" >&2' ERR
 
+# Require execution as a regular user
+if [[ $EUID -eq 0 ]]; then
+    echo "ERROR: Do not run this script as root or with sudo." >&2
+    echo "Run as your normal user. Sudo will be requested when needed." >&2
+    exit 1
+fi
+
 SERVICE_NAME="freefactory-notify.service"
 USER_PATH="$HOME/.config/systemd/user/$SERVICE_NAME"
 SYSTEM_PATH="/etc/systemd/system/$SERVICE_NAME"
@@ -62,7 +69,7 @@ fi
 
 echo ""
 echo "Choose an action:"
-echo "1) Install/enable in USER mode"
+echo "1) Install/enable in USER mode (recommended)"
 echo "2) Install/enable in SYSTEM-WIDE mode (requires sudo)"
 echo "3) Uninstall from USER mode"
 echo "4) Uninstall from SYSTEM-WIDE mode"

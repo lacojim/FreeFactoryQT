@@ -65,3 +65,42 @@ def get_flag_choices(category, *, encoder=None, muxer=None, db_path=None):
         if description and description not in parts:
             parts.append(description)
     return {name: ' / '.join(parts) for name, parts in descriptions.items()}
+
+
+def get_compatible_muxers(*encoders, db_path=None):
+    """Return {muxer: tuple of extensions} excluding known incompatibilities.
+
+    Blank, copy and unresolved codecs impose no restriction. Unknown
+    compatibility is retained. Database errors propagate to the caller.
+    """
+    path = Path(db_path) if db_path is not None else DATABASE
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        codecs = set()
+        for encoder in encoders:
+            name = (encoder or '').strip()
+            if not name or name.lower() == 'copy':
+                continue
+            row = db.execute('SELECT COALESCE(NULLIF(codec, \'\'), name) FROM encoders WHERE name=?', (name,)).fetchone()
+            codec = row[0] if row else name
+            if db.execute('SELECT 1 FROM codecs WHERE name=?', (codec,)).fetchone():
+                codecs.add(codec)
+        sql = '''SELECT m.name, i.extensions FROM muxers m
+                 LEFT JOIN muxers_info i ON i.muxer=m.name'''
+        args = sorted(codecs)
+        if args:
+            placeholders = ','.join('?' for _ in args)
+            sql += f''' WHERE NOT EXISTS (
+                SELECT 1 FROM muxer_compatibility c
+                WHERE c.muxer=m.name AND c.compatible=0
+                AND c.codec IN ({placeholders}))'''
+        rows = db.execute(sql + ' ORDER BY m.name', args).fetchall()
+    return {name: tuple(sorted({'.' + ext.strip().lower().lstrip('.')
+                               for ext in (extensions or '').split(',')
+                               if ext.strip()}))
+            for name, extensions in rows}
+
+
+def get_compatible_extensions(*encoders, db_path=None):
+    """Return sorted, unique dotted extensions of candidate muxers."""
+    muxers = get_compatible_muxers(*encoders, db_path=db_path)
+    return sorted({ext for extensions in muxers.values() for ext in extensions})

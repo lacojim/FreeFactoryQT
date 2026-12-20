@@ -32,6 +32,7 @@ from pathlib import Path
 from PyQt6.QtCore import QObject, pyqtSignal, QThread, QProcess
 import re, shutil
 from datetime import datetime, timezone
+from fractions import Fraction
 from factory_variables import substitute_factory_variables
 
 
@@ -393,7 +394,28 @@ class FreeFactoryCore:
     # ===============================
     #       FFplay Playback Function
     # ===============================
+    #def play_file(self, input_path, mode="Normal"):
+
     def play_file(self, input_path, mode="Normal"):
+        return self.play_source(["-i", str(input_path)], mode)
+
+
+    def build_internal_input_args(self, factory_data, factory_name):
+        data = substitute_factory_variables(
+            factory_data,
+            factory_name=factory_name,
+            input_path=None
+        )
+
+        manual_input = (data.get("MANUALOPTIONSINPUT") or "").strip()
+
+        if not manual_input:
+            raise ValueError("Internal Factory has no input options.")
+
+        return shlex.split(manual_input)
+
+
+    def build_ffplay_args(self, input_args, mode="Normal"):
 
         video_filters = {
             "Waveform": "waveform",
@@ -438,14 +460,152 @@ class FreeFactoryCore:
             # Audio visualization requires a video output.
             # See limitation below.
 
-        args.extend(["-i", str(input_path)])
+        args.extend(input_args)
 
-        return QProcess.startDetached("ffplay", args)
+        return args
+
+    def play_source(self, input_args, mode="Normal"):
+        return QProcess.startDetached("ffplay", self.build_ffplay_args(input_args, mode))
+
+    def build_internal_live_command(self, factory_data, factory_name, *, pixel_format="yuv420p"):
+        """Build a single uncompressed NUT output without modifying the Factory."""
+        if str(factory_data.get("FACTORYTYPE", "")).strip().lower() != "internal":
+            raise ValueError("Live playback requires an Internal Factory.")
+        if self._truthy(factory_data.get("MULTIOUTPUT")):
+            raise ValueError("Live playback does not support Multi-Output Factories.")
+        if any(self._truthy(factory_data.get(key)) for key in ("ANALYZEAUDIO", "ANALYZEVIDEO")):
+            raise ValueError("Live playback does not support analysis mode.")
+        return self.build_ffmpeg_command(None, factory_data, factory_name=factory_name,
+                                         live_nut=True, live_pixel_format=pixel_format)
 
     
 
+    # ============================
+    #      DeckLink Live Output
+    # ============================
+    @staticmethod
+    def _decklink_query(ffmpeg, args):
+        result = subprocess.run([ffmpeg, "-hide_banner", *args],
+                                stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
+                                text=True, errors="replace", timeout=8)
+        return result.stdout
+
+    def get_decklink_devices(self, ffmpeg):
+        """Return available DeckLink output devices."""
+        supported = self._decklink_query(ffmpeg, ["-devices"])
+
+        if "Devices:" not in supported:
+            raise ValueError(
+                "Unable to query FFmpeg devices.\n" + supported[-1500:].strip()
+            )
+
+        if not re.search(r"(?m)^[ \t]*[D.]?E[ \t]+decklink(?:[ \t]|$)", supported):
+            raise ValueError(
+                "The configured FFmpeg build does not support DeckLink output.\n\n"
+                "A DeckLink-enabled FFmpeg build is required, even if "
+                "Blackmagic hardware is installed.\n\n"
+                "See the FreeFactoryQt GitHub documentation for build instructions."
+            )
+
+        output = self._decklink_query(ffmpeg, ["-sinks", "decklink"])
+        devices = re.findall(
+            r"(?m)^[ \t]*\*?[ \t]*(\S[^\n]*?)[ \t]+\[([^\]\n]+)\][ \t]*(?:\([^\n]*\))?[ \t]*$",
+            output
+        )
+
+        if not devices:
+            raise ValueError(
+                "FFmpeg supports DeckLink output, but no output devices were detected.\n\n"
+                "Check the hardware installation and Blackmagic drivers.\n\n"
+                + output[-1500:].strip()
+            )
+
+        return devices
+
+    def get_decklink_formats(self, ffmpeg, device):
+        """Query supported modes; a dummy video stream is needed for output discovery."""
+        output = self._decklink_query(ffmpeg, [
+            "-nostdin", "-f", "lavfi", "-i", "color=s=16x16:r=25",
+            "-frames:v", "1", "-c:v", "wrapped_avframe", "-pix_fmt", "uyvy422",
+            "-f", "decklink", "-list_formats", "1", device
+        ])
+        modes = re.findall(r"(?m)^\s*(?:\[[^\n]+?\]\s*)?(\S{3,4})\s+(\d+x\d+)\s+at\s+(\d+/\d+)\s+fps([^\n]*)", output)
+        if not modes:
+            raise ValueError("Unable to query DeckLink output formats.\n" + output[-1500:].strip())
+        return modes
+
+    def build_decklink_output_command(self, factory_data, ffmpeg, device):
+        """Build the NUT consumer using a supported DeckLink mode."""
+        if self._truthy(factory_data.get("DISABLEVIDEO")):
+            raise ValueError("DeckLink output requires video.")
+
+        size = (factory_data.get("VIDEOSIZE") or "").strip().lower()
+        rate = (factory_data.get("VIDEOFRAMERATE") or "").strip()
+
+        try:
+            fps = Fraction(rate)
+            if fps <= 0 or not self._looks_wh(size):
+                raise ValueError
+        except (ValueError, ZeroDivisionError):
+            raise ValueError("Set Video Size and Frame Rate before using DeckLink.")
+
+        field_order = (factory_data.get("FIELDORDER") or "").strip().lower()
+        field_order = {
+            "": "progressive",
+            "unknown": "progressive",
+            "tb": "tt",
+            "bt": "bb",
+        }.get(field_order, field_order)
+
+        if field_order not in ("progressive", "tt", "bb"):
+            raise ValueError("Unsupported DeckLink field order.")
+
+        modes = self.get_decklink_formats(ffmpeg, device)
+
+        for code, mode_size, exact_rate, detail in modes:
+            detail = detail.lower()
+
+            if field_order == "tt":
+                scan_matches = "upper field first" in detail
+            elif field_order == "bb":
+                scan_matches = "lower field first" in detail
+            else:
+                scan_matches = "interlaced" not in detail
+
+            if (scan_matches and mode_size == size
+                    and abs(Fraction(exact_rate) - fps) <= Fraction(1, 2000)):
+                break
+        else:
+            available = "\n".join(
+                f"{sz} at {fr} fps ({c}){d}" for c, sz, fr, d in modes
+            )
+            raise ValueError(
+                f"{size} at {rate} fps ({field_order}) is not an available "
+                f"DeckLink mode.\n\nSupported formats:\n{available}"
+            )
+
+        channels = (factory_data.get("AUDIOCHANNELS") or "").strip()
+        if channels in ("", "1", "2") or self._truthy(factory_data.get("DISABLEAUDIO")):
+            channels = "2"
+        elif channels not in ("8", "16"):
+            raise ValueError("DeckLink audio requires 2, 8 or 16 channels (mono is converted to stereo).")
+
+        field_filter = {
+            "tt": ["-vf", "setfield=tff"],
+            "bb": ["-vf", "setfield=bff"],
+        }.get(field_order, [])
+
+        return [ffmpeg, "-hide_banner", "-nostdin", "-f", "nut", "-i", "pipe:0",
+                "-map", "0:v:0", "-map", "0:a:0?", "-sn", "-dn",
+                *field_filter,
+                "-c:v", "wrapped_avframe", "-pix_fmt", "uyvy422",
+                "-r", exact_rate, "-field_order", field_order,
+                "-c:a", "pcm_s16le", "-ar", "48000", "-ac", channels,
+                "-f", "decklink", device]
+
+
 # This builds the ffmpeg command via cmd. 
-    def build_ffmpeg_command(self, input_path, factory_data, preview=False, *, factory_name=None):
+    def build_ffmpeg_command(self, input_path, factory_data, preview=False, *, factory_name=None, live_nut=False, live_pixel_format="yuv420p"):
         import shlex
         from pathlib import Path
         factory_data = substitute_factory_variables(
@@ -591,6 +751,41 @@ class FreeFactoryCore:
         
         
         
+        if live_nut:
+            if not internal or multi or analyze_audio or analyze_video:
+                raise ValueError("NUT playback requires a single-output Internal Factory without analysis.")
+            if not manual_input:
+                raise ValueError("Internal Factory has no input options.")
+            # Let the live destination pace the pipeline.
+            cmd[3:3] = ["-nostdin"]
+            for value, flag in ((disablevideo, "-vn"), (disableaudio, "-an")):
+                if self._truthy(value):
+                    cmd.append(flag)
+            for flag, value in (
+                ("-r", video_framerate), ("-aspect", video_aspect),
+                ("-colorspace", adv_colorspace), ("-color_range", adv_colorrange),
+                ("-color_trc", adv_colortrc), ("-chroma_sample_location", adv_samplelocation),
+                ("-color_primaries", adv_colorprimarties), ("-field_order", adv_fieldorder),
+                ("-ar", sample_rate), ("-ac", audio_channels),
+                ("-t", encode_length), ("-ss", start_offset),
+            ):
+                if value:
+                    cmd += [flag, value]
+            if self._truthy(video_framerate_cfr):
+                cmd += ["-fps_mode:v", "cfr"]
+            if vf and not vf.endswith("="):
+                cmd += ["-vf", vf]
+            if size and not self._has_scale(vf):
+                cmd += ["-s", size]
+            if af and not af.endswith("="):
+                cmd += ["-af", af]
+            if manual_output:
+                cmd += shlex.split(manual_output)
+            # Delivery settings are owned by the live destination.
+            cmd += ["-sn", "-dn", "-c:v", "rawvideo", "-pix_fmt", live_pixel_format,
+                    "-c:a", "pcm_s16le", "-f", "nut", "pipe:1"]
+            return cmd
+
         # ============================
         #      A/V Analysis Reports
         # ============================

@@ -49,7 +49,7 @@ from PyQt6.QtWidgets import (
     QTableWidgetItem, QDialog, QVBoxLayout, QPlainTextEdit,
     QPushButton, QFileDialog, QHeaderView, QLabel, QComboBox,
     QLineEdit, QMenu, QCheckBox, QTextEdit, QTextBrowser, QLCDNumber,
-    QFormLayout, QDialogButtonBox, QTabWidget
+    QFormLayout, QDialogButtonBox, QTabWidget, QInputDialog
 )
 from PyQt6 import QtCore
 from PyQt6.uic import loadUi
@@ -284,7 +284,11 @@ class InternalFactoryWorker(QThread):
 
     def run(self):
         try:
-            rc = run_factory(self.name, factory_dir=self.directory)
+            rc = run_factory(
+                self.name,
+                factory_dir=self.directory,
+                cancel_requested=self.isInterruptionRequested
+            )
             self.result.emit(rc, "")
         except Exception as exc:
             self.result.emit(-1, str(exc))
@@ -301,6 +305,7 @@ class FreeFactoryApp(QMainWindow):
         self._loaded_factory_name = None
         self._loaded_factory_internal = False
         self._internal_worker = None
+        self._internal_live = None
         self._queue_active = False
         self._queue_worker_busy = False
         self.active_streams = {}
@@ -429,6 +434,7 @@ class FreeFactoryApp(QMainWindow):
         self.toolButton_notifyDir.clicked.connect(self.select_notify_directory)
         self.PreviewCommand.clicked.connect(self.on_generate_command)
         self.RunInternalFactory.clicked.connect(self.run_internal_factory)
+        self.buttonStopInternal.clicked.connect(self.stop_internal_factory)
         self._update_internal_factory_state()
        
         # FreeFactory Factory Management Buttons
@@ -652,6 +658,9 @@ class FreeFactoryApp(QMainWindow):
         self.helpDevicesAll.clicked.connect(
             lambda: self.open_ffmpeg_help_dialog("Devices", ["-devices"])
         )
+        
+        if hasattr(self, "buttonDecklinkInfo"):
+            self.buttonDecklinkInfo.clicked.connect(self.show_decklink_info)
 
         self.helpAllHelp.clicked.connect(
             lambda: self.open_ffmpeg_help_dialog("Full FFmpeg Help", ["-h", "full"])
@@ -922,6 +931,11 @@ class FreeFactoryApp(QMainWindow):
         if self._internal_worker is not None or self._queue_active:
             QMessageBox.warning(self, "Conversion active", "Wait for the Internal Factory or batch queue to finish before exiting.")
             event.ignore()
+            return
+        if self._internal_live is not None:
+            self.stop_internal_live()
+            event.ignore()
+            self.statusBar().showMessage("Live playback stopping; close again when stopped.")
             return
         self._is_closing = True
 
@@ -2146,10 +2160,15 @@ class FreeFactoryApp(QMainWindow):
         self._ghost_group_by_names(INTERNAL_FACTORY_WIDGETS, not internal)
         index = self.tabMain.indexOf(self.tabBatchFileProcessing)
         self.tabMain.setTabEnabled(index, not internal)
-        self.RunInternalFactory.setEnabled(internal and self._internal_worker is None and not self._queue_active)
+        enabled = internal and self._internal_worker is None and self._internal_live is None and not self._queue_active
+        self.RunInternalFactory.setEnabled(enabled)
+        self.internalOutputDestination.setEnabled(enabled)
+        live_running = self._internal_live is not None and not self._internal_live["stopping"]
+        file_running = self._internal_worker is not None and not self._internal_worker.isInterruptionRequested()
+        self.buttonStopInternal.setEnabled(live_running or file_running)
 
     def run_internal_factory(self):
-        if not self._loaded_factory_internal or self._internal_worker is not None or self._queue_active:
+        if not self._loaded_factory_internal or self._internal_worker is not None or self._internal_live is not None or self._queue_active:
             return
         name = self._loaded_factory_name
         directory = self.core.factory_dir
@@ -2160,6 +2179,45 @@ class FreeFactoryApp(QMainWindow):
         except Exception as exc:
             QMessageBox.warning(self, "Internal Factory", str(exc))
             return
+        
+        destination = self.internalOutputDestination.currentText()
+
+        if destination in ("Live to FFplay", "Live to Decklink"):
+            try:
+                sink_cmd = None
+                destination = self.internalOutputDestination.currentText().strip().lower()
+                if destination == "live to decklink":
+                    ffmpeg = (self.config.get("PathtoFFmpegGlobal") or "ffmpeg").strip() or "ffmpeg"
+                    if os.path.isdir(ffmpeg):
+                        ffmpeg = os.path.join(ffmpeg, "ffmpeg")
+                    ffmpeg = shutil.which(ffmpeg) or ffmpeg
+                    devices = self.core.get_decklink_devices(ffmpeg)
+                    if len(devices) == 1:
+                        device = devices[0][0]
+                    else:
+                        choices = {f"{name} [{handle}]": handle for handle, name in devices}
+                        choice, ok = QInputDialog.getItem(self, "DeckLink", "Output device:", list(choices), 0, False)
+                        if not ok:
+                            return
+                        device = choices[choice]
+                    sink_cmd = self.core.build_decklink_output_command(data, ffmpeg, device)
+                self.start_internal_live(data, name, sink_cmd=sink_cmd)
+            except Exception as exc:
+                QMessageBox.warning(self, "Internal Factory", str(exc))
+            return
+
+        if not (data.get("ENCODELENGTH") or "").strip():
+            reply = QMessageBox.warning(
+                self, "No Encode Length Specified",
+                "This Internal Factory has no Encode Length.\n\n"
+                "Rendering may continue indefinitely and fill the disk.\n"
+                "Do you wish to continue?",
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.Cancel,
+                QMessageBox.StandardButton.Cancel
+            )
+            if reply != QMessageBox.StandardButton.Yes:
+                return
+
         self._internal_worker = InternalFactoryWorker(name, directory, self)
         self._internal_worker.result.connect(self._internal_factory_result)
         self._internal_worker.finished.connect(self._internal_factory_finished)
@@ -2167,9 +2225,108 @@ class FreeFactoryApp(QMainWindow):
         self.statusBar().showMessage(f"Running Internal Factory: {name}")
         self._internal_worker.start()
 
+    # ============================
+    #   Internal Factory Live Playback
+    # ============================
+    def start_internal_live(self, data, name, *, sink_cmd=None):
+        if sink_cmd is None:
+            cmd = self.core.build_internal_live_command(data, name)
+            sink_cmd = ["ffplay", *self.core.build_ffplay_args(["-i", "pipe:0"])]
+            destination = "FFplay"
+        else:
+            cmd = self.core.build_internal_live_command(data, name, pixel_format="uyvy422")
+            cmd[0] = sink_cmd[0]
+            destination = "DeckLink"
+        producer, player = QProcess(self), QProcess(self)
+        producer.setStandardOutputProcess(player)
+        player.setStandardOutputFile(QProcess.nullDevice())
+        processes = (producer, player)
+        idle = QProcess.ProcessState.NotRunning
+        session = {"stopping": False}
+        logs = {}
+        error = ""
+
+        def cleanup():
+            if self._internal_live is not session or any(p.state() != idle for p in processes):
+                return
+            self._internal_live = None
+            for p in processes:
+                p.deleteLater()
+            self._update_internal_factory_state()
+            self.statusBar().showMessage(f"Live playback ended: {name}", 10000)
+            if error:
+                QMessageBox.warning(self, "Internal Factory playback failed", error)
+
+        def stop(force=False):
+            if self._internal_live is not session:
+                return
+            if not force:
+                if session["stopping"]:
+                    return
+                session["stopping"] = True
+                self._update_internal_factory_state()
+                QTimer.singleShot(1500, lambda: stop(True))
+            for p in processes:
+                if p.state() != idle:
+                    p.kill() if force else p.terminate()
+            cleanup()
+
+        def read(p):
+            chunk = bytes(p.readAllStandardError()).decode("utf-8", "replace")
+            logs[p] = (logs.get(p, "") + chunk)[-8192:]
+            return logs[p]
+
+        def finished(p, code, status):
+            nonlocal error
+            if self._internal_live is not session:
+                return
+            diagnostic = read(p)
+            if not session["stopping"]:
+                failed = code != 0 or status != QProcess.ExitStatus.NormalExit
+                if failed and (p is player or "broken pipe" not in diagnostic.lower()):
+                    error = diagnostic or f"{p.program()} exited with code {code}"
+                if p is player or error:
+                    stop()
+            cleanup()
+
+        def failed_start(p, kind):
+            nonlocal error
+            if self._internal_live is session and not session["stopping"] and kind == QProcess.ProcessError.FailedToStart:
+                error = f"{p.program()}: {p.errorString()}"
+                stop()
+
+        def start_producer():
+            if self._internal_live is session and not session["stopping"]:
+                producer.start(cmd[0], cmd[1:])
+
+        session["stop"] = stop
+        self._internal_live = session
+        for p in processes:
+            p.readyReadStandardError.connect(lambda p=p: read(p))
+            p.finished.connect(lambda code, status, p=p: finished(p, code, status))
+            p.errorOccurred.connect(lambda kind, p=p: failed_start(p, kind))
+        player.started.connect(start_producer)
+        self._update_internal_factory_state()
+        self.statusBar().showMessage(f"Playing Internal Factory: {name} → {destination}")
+        player.start(sink_cmd[0], sink_cmd[1:])
+
+    def stop_internal_live(self):
+        if self._internal_live is not None:
+            self._internal_live["stop"]()
+
+    def stop_internal_factory(self):
+        if self._internal_live is not None:
+            self.stop_internal_live()
+        elif self._internal_worker is not None:
+            self._internal_worker.requestInterruption()
+            self._update_internal_factory_state()
+            self.statusBar().showMessage("Stopping Internal Factory...")
+
     def _internal_factory_result(self, rc, error):
         name = self._internal_worker.name
-        if rc == 0:
+        if rc == 130:
+            self.statusBar().showMessage(f"Internal Factory stopped: {name}", 10000)
+        elif rc == 0:
             self.statusBar().showMessage(f"Internal Factory completed: {name}", 10000)
         else:
             self.statusBar().showMessage(f"Internal Factory failed: {name}", 10000)
@@ -2182,7 +2339,7 @@ class FreeFactoryApp(QMainWindow):
         self._update_internal_factory_state()
 
     def _allow_factory_change(self):
-        if self._queue_active or self._internal_worker is not None:
+        if self._queue_active or self._internal_worker is not None or self._internal_live is not None:
             QMessageBox.warning(self, "Conversion active", "Wait for the active conversion to finish before changing Factories.")
             return False
         if self.conversionQueueTable.rowCount():
@@ -3166,6 +3323,41 @@ class FreeFactoryApp(QMainWindow):
 
         self._ffmpeg_help_dialog = FFmpegHelpDialog(title, args, self, ffmpeg_path=ffmpeg_path)
         self._ffmpeg_help_dialog.show()
+        
+    def show_decklink_info(self):
+        ffmpeg = (self.PathtoFFmpegGlobal.text() or "").strip() or "ffmpeg"
+        if os.path.isdir(ffmpeg):
+            ffmpeg = os.path.join(ffmpeg, "ffmpeg")
+        ffmpeg = shutil.which(ffmpeg) or ffmpeg
+
+        lines = [f"FFmpeg: {ffmpeg}", ""]
+
+        try:
+            devices = self.core.get_decklink_devices(ffmpeg)
+            lines.extend([f"Detected DeckLink output devices: {len(devices)}", ""])
+
+            for device, name in devices:
+                lines.extend([name, f"Device ID: {device}", ""])
+
+                try:
+                    modes = self.core.get_decklink_formats(ffmpeg, device)
+                    for code, size, rate, detail in modes:
+                        lines.append(f"  {code:<5} {size:<11} {rate:>12} fps{detail}")
+                except Exception as exc:
+                    lines.append(str(exc))
+
+                lines.append("")
+
+        except Exception as exc:
+            lines.append(str(exc))
+
+        self._ffmpeg_help_dialog = FFmpegHelpDialog(
+            "DeckLink Hardware", [], self,
+            ffmpeg_path=ffmpeg,
+            output_text="\n".join(lines)
+        )
+        self._ffmpeg_help_dialog.show()
+
 
     def open_manual(self):
         # Replace with actual PDF/manual path

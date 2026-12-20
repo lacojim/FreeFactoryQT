@@ -50,6 +50,7 @@ import zipfile
 
 from datetime import datetime
 from pathlib import Path
+from typing import Callable
 
 
 def list_factories(factory_dir: str | Path) -> list[str]:
@@ -613,6 +614,115 @@ def _numbered_output(path: Path) -> Path:
         index += 1
 
 
+def _run_live_pipeline(producer_cmd, consumer_cmd, *, ffplay=False) -> int:
+    """Connect two live processes directly, and reap both on stop or failure."""
+    import signal
+    import subprocess
+    import sys
+    from collections import deque
+    from threading import Thread
+
+    producer = consumer = reader = None
+    tail = deque(maxlen=16)
+
+    def read_diagnostics():
+        with producer.stderr as stream:
+            for chunk in iter(lambda: stream.read1(4096), b""):
+                tail.append(chunk)
+                try:
+                    sys.stderr.write(chunk.decode("utf-8", "replace"))
+                    sys.stderr.flush()
+                except OSError:
+                    pass  # keep draining if the terminal was closed
+
+    def exit_code(code):
+        return 128 - code if code < 0 else code
+
+    try:
+        producer = subprocess.Popen(
+            producer_cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, start_new_session=True
+        )
+        try:
+            reader = Thread(target=read_diagnostics, daemon=True)
+            reader.start()
+            consumer = subprocess.Popen(
+                consumer_cmd, stdin=producer.stdout, start_new_session=True
+            )
+        finally:
+            producer.stdout.close()  # only the consumer owns the read end now
+
+        sink_rc = consumer.wait()
+        try:
+            source_rc = producer.wait(timeout=2)
+        except subprocess.TimeoutExpired:
+            # Closing FFplay early is a normal stop; do not leave the generator running.
+            return exit_code(sink_rc) or (0 if ffplay else 1)
+
+        reader.join(timeout=1)
+        if sink_rc:
+            return exit_code(sink_rc)
+        if ffplay and (source_rc == -signal.SIGPIPE
+                       or (source_rc and b"broken pipe" in b"".join(tail).lower())):
+            return 0
+        return exit_code(source_rc)
+    except KeyboardInterrupt:
+        return 130
+    finally:
+        for process in (consumer, producer):
+            if process is not None and process.poll() is None:
+                process.terminate()
+        for process in (consumer, producer):
+            if process is not None:
+                try:
+                    process.wait(timeout=2)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+                    process.wait()
+        if reader is not None:
+            reader.join(timeout=1)
+
+
+def _run_internal_live(core, cfg, data, name, *, ffplay, decklink, dry_run):
+    """Reuse core's live NUT and destination builders for CLI playback."""
+    import os
+    from subprocess import TimeoutExpired
+
+    ffmpeg = (cfg.get("PathtoFFmpegGlobal") or "").strip() or "ffmpeg"
+    if os.path.isdir(ffmpeg):
+        ffmpeg = os.path.join(ffmpeg, "ffmpeg")
+    ffmpeg = shutil.which(ffmpeg) or ffmpeg
+
+    if ffplay:
+        sibling = Path(ffmpeg).with_name("ffplay")
+        player = (str(sibling.resolve()) if sibling.is_file() and os.access(sibling, os.X_OK)
+                  else shutil.which("ffplay") or "ffplay")
+        producer = core.build_internal_live_command(data, name)
+        consumer = [player, *core.build_ffplay_args(["-i", "pipe:0"])]
+    else:
+        try:
+            devices = core.get_decklink_devices(ffmpeg)
+            if decklink:
+                matches = [handle for handle, label in devices if handle == decklink]
+                if not matches:
+                    matches = [handle for handle, label in devices if label == decklink]
+            else:
+                matches = [handle for handle, label in devices]
+            if len(matches) != 1:
+                available = "\n".join(f"  {handle}  [{label}]" for handle, label in devices)
+                raise ValueError("Select one DeckLink device with --decklink DEVICE.\n"
+                                 "Available output devices:\n" + available)
+            consumer = core.build_decklink_output_command(data, ffmpeg, matches[0])
+        except TimeoutExpired as exc:
+            raise RuntimeError("DeckLink hardware discovery timed out.") from exc
+        producer = core.build_internal_live_command(data, name, pixel_format="uyvy422")
+
+    producer[0] = ffmpeg
+    if dry_run:
+        return producer, consumer
+    return _run_live_pipeline(producer, consumer, ffplay=ffplay)
+
+
 def run_factory(
     factory_name: str,
     input_file: str | Path | None = None,
@@ -624,8 +734,14 @@ def run_factory(
     no_overwrite: bool = False,
     factory_dir: str | Path | None = None,
     dry_run: bool = False,
-) -> int | list[str]:
-    """Run an existing single-output factory; return exit code or dry-run command.
+    ffplay: bool = False,
+    decklink: str | None = None,
+    cancel_requested: Callable[[], bool] | None = None,
+) -> int | list[str] | tuple[list[str], list[str]]:
+    """Run a Factory; return exit code, dry-run command, or live command pair.
+
+    Live destinations are exclusive to Internal Factories. An empty decklink
+    value selects the sole available device; None disables DeckLink output.
 
     Default collision behavior: append -1, -2, etc. to the output stem.
     `overwrite` corresponds to CLI -y, `no_overwrite` to -n.
@@ -652,6 +768,18 @@ def run_factory(
 
     factory_data = read_factory(factory_path)
     internal = str(factory_data.get("FACTORYTYPE", "")).strip().lower() == "internal"
+
+    if ffplay or decklink is not None:
+        if ffplay and decklink is not None:
+            raise ValueError("Choose either FFplay or DeckLink output")
+        if not internal or input_file is not None:
+            raise ValueError("Live playback requires an Internal Factory without an external input file")
+        if output_dir is not None or output_file is not None or overwrite or no_overwrite or ask:
+            raise ValueError("File output options cannot be combined with live playback")
+        cfg = ConfigManager()
+        return _run_internal_live(FreeFactoryCore(cfg), cfg, factory_data, factory_name,
+                                  ffplay=ffplay, decklink=decklink, dry_run=dry_run)
+
     if internal:
         if input_file is not None:
             raise ValueError("Internal factories do not accept an external input file")
@@ -741,18 +869,42 @@ def run_factory(
     from datetime import datetime as _datetime
     from shlex import join as shell_join
 
+    if cancel_requested and cancel_requested():
+        return 130
+
     with acquire_concurrency_slot(bool(_which_accel(data)), cfg):
+        if cancel_requested and cancel_requested():
+            return 130
+
         log_path = build_log_path(ensure_log_dir(), source if source is not None else destination)
         with log_path.open("a", encoding="utf-8") as log:
             log.write(f"\n==== {_datetime.now().isoformat()} ====\n")
             log.writelines(factory_provenance(factory_path))
             log.write("CMD: " + shell_join(cmd) + "\n\n")
             log.flush()
+
+            stopped = False
             with subprocess.Popen(cmd, stdin=subprocess.DEVNULL,
-                                  stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                                  text=True, bufsize=1) as process:
-                for line in process.stdout:
-                    log.write(line)
-                rc = process.wait()
+                                  stdout=log, stderr=subprocess.STDOUT) as process:
+                if cancel_requested is None:
+                    rc = process.wait()
+                else:
+                    while True:
+                        try:
+                            rc = process.wait(timeout=0.25)
+                            break
+                        except subprocess.TimeoutExpired:
+                            if cancel_requested():
+                                stopped = True
+                                process.terminate()
+                                try:
+                                    rc = process.wait(timeout=5)
+                                except subprocess.TimeoutExpired:
+                                    process.kill()
+                                    rc = process.wait()
+                                break
+
+            if stopped:
+                log.write("\n[stopped by user]\n")
             log.write(f"\n[exit_code] {rc}\n")
-        return rc
+        return 130 if stopped else rc

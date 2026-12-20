@@ -15,7 +15,8 @@ import os, shutil
 from pathlib import Path
 
 class FFmpegHelpDialog(QDialog):
-    def __init__(self, title: str, ffmpeg_args: list[str], parent=None, ffmpeg_path: str | None = None):
+    def __init__(self, title: str, ffmpeg_args: list[str], parent=None,
+                 ffmpeg_path: str | None = None, output_text: str | None = None):
         super().__init__(parent)
         self._ffmpeg_path = ffmpeg_path  # new: remember which ffmpeg to use
 
@@ -71,7 +72,10 @@ class FFmpegHelpDialog(QDialog):
         layout.addWidget(close_btn, alignment=Qt.AlignmentFlag.AlignRight)
 
         # run initial command
-        self.run_ffmpeg(ffmpeg_args)
+        if output_text is None:
+            self.run_ffmpeg(ffmpeg_args)
+        else:
+            self.text_area.setPlainText(output_text)
 
 
     def run_ffmpeg(self, args: list[str]) -> None:
