@@ -3,16 +3,37 @@ All notable changes to this project will be documented in this file.
 
 This project loosely follows [Keep a Changelog](https://keepachangelog.com/) and [Semantic Versioning](https://semver.org/).
 
+## [1.1.91-dev] - 2026-12-20
+
+### Added
+- Added database-driven Audio and Video Filter Builders using a shared, reusable filter editor.
+- Added drag-and-drop filter selection, removal, and ordering, with support for multiple instances of the same filter and independent parameters.
+- Added detailed, on-demand filter documentation retrieved from the configured FFmpeg executable.
+- Added real-time generated filter chain previews.
+- Added Audio and Video Filter Preset selectors for quickly appending predefined filters or complete filter chains.
+
+### Changed
+- Reorganized the Audio and Video tabs to accommodate the new Filter Builders, editable collectors, clear buttons, and preset selectors.
+- Repurposed the original filter combo boxes as quick-insert preset selectors that automatically reset after each selection.
+- Integrated filter collectors and preset controls with codec copy-lock behavior and Factory Summary navigation.
+- Removed obsolete filter combo-box compatibility and synchronization code.
+- Retained existing AUDIOFILTERS and VIDEOFILTERS Factory parameters without requiring Factory migration or database rebuilding.
+
+### Tested
+- Verified preservation of quoted expressions, escaped characters, filter order, and repeated filters.
+- Successfully tested existing Factory loading, saving, command generation, and rendering, including the Create_Countdown Internal Factory.
+
 ## [1.1.90-dev] - 2026-12-19
 
 ### Added
 - Added real-time Internal Factory output to FFplay and Blackmagic DeckLink, alongside existing file rendering.
 - Added live audio and video delivery through an uncompressed NUT pipeline, supporting multiple inputs, filters, and FFplay monitoring modes without intermediate files.
-- Added DeckLink device discovery and output format validation, including fractional frame rates. Progressive and Interlaced modes are currently supported; requires a DeckLink-enabled FFmpeg build. There are instructions how to do this in the Docs folder.
+- Added DeckLink device discovery and output format validation, including fractional frame rates. Progressive modes are currently supported; requires a DeckLink-enabled FFmpeg build. There are instructions how to do this in the Docs folder.
 - Added a Stop button for live Internal Factory playback.
-- Added a warning for Internal Factories writing to disk, if there is no Duration set (this could fill up your storage device).
+- Added a warning for Internal Factories writing to disk if there is no Duration set.
 - Added Mandelbrot fractal animation and frame cadence test Factory examples.
 - Added `setup.sh` to configure shared database directories and permissions for Git installations.
+- Added a DeckLink Hardware Information button to the FFmpeg Help tab, displaying detected output devices, device IDs, supported video resolutions, frame rates, and output mode identifiers using the configured FFmpeg executable.
 
 ### Changed
 - Automatic discovery of the installed FFmpeg executable for new configurations.
