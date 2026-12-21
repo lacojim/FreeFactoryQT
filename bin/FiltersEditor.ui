@@ -6,9 +6,14 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>573</width>
-    <height>563</height>
+    <width>579</width>
+    <height>560</height>
    </rect>
+  </property>
+  <property name="font">
+   <font>
+    <pointsize>10</pointsize>
+   </font>
   </property>
   <property name="windowTitle">
    <string>Filter Builder</string>
@@ -20,6 +25,7 @@
       <widget class="QLabel" name="label_3">
        <property name="font">
         <font>
+         <pointsize>10</pointsize>
          <bold>true</bold>
         </font>
        </property>
@@ -32,6 +38,7 @@
       <widget class="QLabel" name="label_4">
        <property name="font">
         <font>
+         <pointsize>10</pointsize>
          <bold>true</bold>
         </font>
        </property>
@@ -45,7 +52,12 @@
    <item>
     <layout class="QHBoxLayout" name="horizontalLayout_5">
      <item>
-      <widget class="QListWidget" name="availableFlags">
+      <widget class="QListWidget" name="availableFilters">
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+        </font>
+       </property>
        <property name="acceptDrops">
         <bool>true</bool>
        </property>
@@ -64,7 +76,12 @@
       </widget>
      </item>
      <item>
-      <widget class="QListWidget" name="selectedFlags">
+      <widget class="QListWidget" name="selectedFilters">
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+        </font>
+       </property>
        <property name="acceptDrops">
         <bool>true</bool>
        </property>
@@ -90,16 +107,40 @@
       <widget class="QLabel" name="label_6">
        <property name="font">
         <font>
+         <pointsize>10</pointsize>
          <bold>true</bold>
         </font>
        </property>
        <property name="text">
-        <string>Filters Description</string>
+        <string>Filter Description</string>
        </property>
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="flagDescription">
+      <widget class="QPlainTextEdit" name="filterDescription">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Expanding" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="minimumSize">
+        <size>
+         <width>0</width>
+         <height>50</height>
+        </size>
+       </property>
+       <property name="maximumSize">
+        <size>
+         <width>16777215</width>
+         <height>75</height>
+        </size>
+       </property>
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+        </font>
+       </property>
        <property name="readOnly">
         <bool>true</bool>
        </property>
@@ -109,6 +150,7 @@
       <widget class="QLabel" name="label_7">
        <property name="font">
         <font>
+         <pointsize>10</pointsize>
          <bold>true</bold>
         </font>
        </property>
@@ -118,7 +160,12 @@
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="flagDescription_2">
+      <widget class="QLineEdit" name="filterParameters">
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+        </font>
+       </property>
        <property name="readOnly">
         <bool>true</bool>
        </property>
@@ -128,6 +175,7 @@
       <widget class="QLabel" name="label_5">
        <property name="font">
         <font>
+         <pointsize>10</pointsize>
          <bold>true</bold>
         </font>
        </property>
@@ -137,7 +185,12 @@
       </widget>
      </item>
      <item>
-      <widget class="QLineEdit" name="flagsPreview">
+      <widget class="QLineEdit" name="filtersPreview">
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+        </font>
+       </property>
        <property name="readOnly">
         <bool>true</bool>
        </property>
@@ -149,6 +202,11 @@
     <layout class="QHBoxLayout" name="horizontalLayout_6">
      <item>
       <widget class="QPushButton" name="buttonClearAll">
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+        </font>
+       </property>
        <property name="text">
         <string>Clear All</string>
        </property>
@@ -156,6 +214,11 @@
      </item>
      <item>
       <widget class="QDialogButtonBox" name="buttonBox">
+       <property name="font">
+        <font>
+         <pointsize>10</pointsize>
+        </font>
+       </property>
        <property name="orientation">
         <enum>Qt::Orientation::Horizontal</enum>
        </property>

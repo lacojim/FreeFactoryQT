@@ -75,6 +75,7 @@ from ffpresets import get_presets_for
 from ffprofiles import get_profiles_for
 from database_manager import DatabaseManager
 from flag_builder import FlagBuilder
+from filter_builder import FilterBuilder, split_filters
 
 
 # Absolute path to the real script location, even when launched via a symlink
@@ -130,7 +131,6 @@ VIDEO_COPY_WIDGETS = [
     "VideoFrameRate",
     "VideoAspect",
     "VideoPreset",
-    "videoFiltersCombo",
     "VideoBFrames",
     "VideoGroupPicSize",
     "FrameStrategy",
@@ -163,7 +163,6 @@ AUDIO_COPY_WIDGETS = [
     "AudioSampleRate",
     "AudioTags",
     "AudioChannels",
-    "audioFiltersCombo",
     "AudioDitherMethod",
 ]
 # ---------------------------------------------------------------------------
@@ -737,6 +736,7 @@ class FreeFactoryApp(QMainWindow):
         # Add HTML support to Factory Summary
         # Initialize flags builders
         self._init_flags_builders()
+        self._init_filter_builders()
         
         self.FactorySummary.setTextFormat(Qt.TextFormat.RichText)
         self.FactorySummary.setTextInteractionFlags(
@@ -823,6 +823,98 @@ class FreeFactoryApp(QMainWindow):
                 collector.setText(dialog.flags())
         except Exception as exc:
             QMessageBox.critical(self, "Flag Builder", str(exc))
+
+
+    # media, builder button, collector, clear, presets combo, presets label, Factory key
+    FILTER_BUILDERS = (
+        ("video", "buttonVideoFilters", "VideoFiltersCollector", "clearVideoFilters",
+         "videoFiltersPresetsCombo", "l_VideoFilterPresets", "VIDEOFILTERS"),
+        ("audio", "buttonAudioFilters", "AudioFiltersCollector", "clearAudioFilters",
+         "audioFiltersPresetsCombo", "l_AudioFilterPresets", "AUDIOFILTERS"),
+    )
+
+    def _filter_field_name(self, media):
+        """Return the collector that owns this media type's Factory filter chain."""
+        for kind, _, collector, _, _, _, _ in self.FILTER_BUILDERS:
+            if kind == media:
+                return collector
+        raise ValueError(f"Unknown filter media type: {media}")
+
+    def _reset_filter_preset(self, combo):
+        if combo is None:
+            return
+        previous = combo.blockSignals(True)
+        try:
+            combo.setCurrentIndex(-1)
+        finally:
+            combo.blockSignals(previous)
+
+    def _append_filter_preset(self, combo, collector, index):
+        try:
+            if index < 0 or index >= combo.count():
+                return
+            # Designer items currently contain raw filter chains. Support
+            # friendly names with a chain in UserRole when presets evolve.
+            data = combo.itemData(index)
+            preset = data if isinstance(data, str) else combo.itemText(index)
+            if not preset.strip():
+                return
+            current = collector.text()
+            # Guard against accidental append to incomplete or complex graphs.
+            split_filters(preset)
+            if current.strip():
+                split_filters(current)
+                collector.setText(current + "," + preset)
+            else:
+                collector.setText(preset)
+        except ValueError as exc:
+            QMessageBox.warning(self, "Filter Presets", str(exc))
+        finally:
+            # A preset selector is a quick-insert tool, not a second editor.
+            # Resetting also permits immediately selecting the same preset again.
+            self._reset_filter_preset(combo)
+
+    def _init_filter_builders(self):
+        for media, button_name, collector_name, clear_name, preset_name, _, _ in self.FILTER_BUILDERS:
+            collector = self._w(collector_name)
+            button = self._w(button_name)
+            clear = self._w(clear_name)
+            presets = self._w(preset_name)
+            if collector is None:
+                continue
+            collector.setReadOnly(False)
+            if button is not None:
+                button.clicked.connect(
+                    lambda checked=False, m=media, w=collector: self._open_filter_builder(m, w)
+                )
+            if clear is not None:
+                clear.clicked.connect(collector.clear)
+            if presets is not None:
+                presets.setEditable(False)
+                self._reset_filter_preset(presets)
+                presets.activated.connect(
+                    lambda index, c=presets, w=collector: self._append_filter_preset(c, w, index)
+                )
+
+            codec = self._w("VideoCodec" if media == "video" else "AudioCodec")
+            if codec is not None:
+                self._apply_filter_copy_lock(
+                    media, is_copy=self._is_copy_text(codec.currentText()),
+                    clear_on_disable=False)
+
+    def _open_filter_builder(self, media, collector):
+        try:
+            ffmpeg_path = (self.PathtoFFmpegGlobal.text() or "").strip() or "ffmpeg"
+            if os.path.isdir(ffmpeg_path):
+                ffmpeg_path = os.path.join(ffmpeg_path, "ffmpeg")
+            ffmpeg_path = shutil.which(ffmpeg_path) or ffmpeg_path
+            dialog = FilterBuilder(media, collector.text(), parent=self,
+                                   ui_path=asset("FiltersEditor.ui"),
+                                   ffmpeg=ffmpeg_path)
+            if dialog.exec() == QDialog.DialogCode.Accepted:
+                collector.setText(dialog.filters())
+        except Exception as exc:
+            QMessageBox.critical(self, "Filter Builder", str(exc))
 
 
     # =================================
@@ -1183,7 +1275,7 @@ class FreeFactoryApp(QMainWindow):
             "VideoFrameRate":           "VIDEOFRAMERATE",           # QComboBox
             "checkForceCFR":            "FRAMERATECFR",             # QCheckBox
             "VideoSize":                "VIDEOSIZE",                # QComboBox
-            "videoFiltersCombo":        "VIDEOFILTERS",             # QComboBox
+            self._filter_field_name("video"): "VIDEOFILTERS",        # QLineEdit
             "VideoPixFormat":           "VIDEOPIXFORMAT",           # QComboBox
             "VideoAspect":              "ASPECT",                   # QComboBox
             "VideoBitrate":             "VIDEOBITRATE",             # QComboBox
@@ -1240,7 +1332,7 @@ class FreeFactoryApp(QMainWindow):
             "AudioSampleRate":          "AUDIOSAMPLERATE",          # QComboBox
             "AudioTags":                "AUDIOTAGS",                # QComboBox
             "AudioExtension":           "AUDIOFILEEXTENSION",       # QComboBox
-            "audioFiltersCombo":        "AUDIOFILTERS",             # QComboBox
+            self._filter_field_name("audio"): "AUDIOFILTERS",        # QLineEdit
             "AudioChannels":            "AUDIOCHANNELS",            # QComboBox
             "AudioStreamID":            "AUDIOSTREAMID",            # QLineEdit
             #"AudioDitherMethod":        "AUDIODITHERMETHOD",        # QComboBox
@@ -1312,9 +1404,21 @@ class FreeFactoryApp(QMainWindow):
             if is_copy and clear_on_disable:
                 self._clear_value(w)
 
+    def _apply_filter_copy_lock(self, media, *, is_copy: bool, clear_on_disable: bool):
+        for kind, button, collector, clear, preset_name, label, _ in self.FILTER_BUILDERS:
+            if kind == media:
+                # Never clear a button or label's text when disabling it.
+                self._apply_group_copy_lock(
+                    [button, clear, preset_name, label], is_copy=is_copy, clear_on_disable=False)
+                self._apply_group_copy_lock(
+                    [collector], is_copy=is_copy, clear_on_disable=clear_on_disable)
+                if is_copy:
+                    self._reset_filter_preset(self._w(preset_name))
+
     def _apply_video_copy_lock(self, *, clear_on_disable: bool):
         is_copy = self._is_copy_text(self._w("VideoCodec").currentText()) if self._w("VideoCodec") else False
         self._apply_group_copy_lock(VIDEO_COPY_WIDGETS, is_copy=is_copy, clear_on_disable=clear_on_disable)
+        self._apply_filter_copy_lock("video", is_copy=is_copy, clear_on_disable=clear_on_disable)
         
         # Preserve the existing copy-codec policy for all five flag categories.
         for _, button, collector, clear, _ in self.FLAG_BUILDERS:
@@ -1326,6 +1430,7 @@ class FreeFactoryApp(QMainWindow):
     def _apply_audio_copy_lock(self, *, clear_on_disable: bool):
         is_copy = self._is_copy_text(self._w("AudioCodec").currentText()) if self._w("AudioCodec") else False
         self._apply_group_copy_lock(AUDIO_COPY_WIDGETS, is_copy=is_copy, clear_on_disable=clear_on_disable)
+        self._apply_filter_copy_lock("audio", is_copy=is_copy, clear_on_disable=clear_on_disable)
 
     def _on_vcodec_changed(self, new_text: str):
         # During factory load, never clear; just apply enabled/disabled state.
@@ -2946,6 +3051,14 @@ class FreeFactoryApp(QMainWindow):
             if collector is not None:
                 collector.setText(factory_data.get(key, "") or "")
 
+        # Restore filter chains after codec signals, just like the flags.
+        # Keep the exact Factory value (including escaped/quoted expressions).
+        for _, _, collector_name, _, preset_name, _, key in self.FILTER_BUILDERS:
+            collector = self._w(collector_name)
+            if collector is not None:
+                collector.setText(factory_data.get(key, "") or "")
+                self._reset_filter_preset(self._w(preset_name))
+
         self._sync_stream_selector_to_builder(factory_name)
         self.update_stream_ui_state()
         
@@ -3637,7 +3750,7 @@ class FreeFactoryApp(QMainWindow):
             parts.append('<a href="VideoCodec">[Video]</a>')
 
         if video_filters:
-            parts.append('<a href="videoFiltersCombo">[V-Filters]</a>')
+            parts.append(f'<a href="{self._filter_field_name("video")}">[V-Filters]</a>')
 
         if gop_framecontrol_used:
             parts.append('<a href="tabGopFrame">[GOP/FrameCtl]</a>')
@@ -3667,7 +3780,7 @@ class FreeFactoryApp(QMainWindow):
             parts.append('<a href="AudioCodec">[Audio]</a>')
 
         if audio_filters:
-            parts.append('<a href="audioFiltersCombo">[A-Filters]</a>')
+            parts.append(f'<a href="{self._filter_field_name("audio")}">[A-Filters]</a>')
 
         if subs:
             parts.append('<a href="SubtitleCodecs">[Subtitles]</a>')

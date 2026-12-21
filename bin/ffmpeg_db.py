@@ -104,3 +104,22 @@ def get_compatible_extensions(*encoders, db_path=None):
     """Return sorted, unique dotted extensions of candidate muxers."""
     muxers = get_compatible_muxers(*encoders, db_path=db_path)
     return sorted({ext for extensions in muxers.values() for ext in extensions})
+
+
+def get_filter_choices(media, *, db_path=None):
+    """Return {filter: description} for simple one-input/one-output filters.
+
+    As with get_flag_choices(), database errors propagate to the caller.
+    Complex, source, sink and cross-media filters are deliberately excluded.
+    """
+    signatures = {'audio': 'A', 'video': 'V'}
+    try:
+        signature = signatures[media.lower()]
+    except KeyError:
+        raise ValueError(f'Unknown filter media type: {media}') from None
+    path = Path(db_path) if db_path is not None else DATABASE
+    with closing(sqlite3.connect(path.resolve().as_uri() + '?mode=ro', uri=True)) as db:
+        rows = db.execute('''SELECT name, description FROM filters
+            WHERE inputs=? AND outputs=?
+            ORDER BY name''', (signature, signature)).fetchall()
+    return dict(rows)
