@@ -1,6 +1,7 @@
 ![image](https://github.com/user-attachments/assets/9cca7be8-736b-4768-8cd6-79cbd008605a)
 # FreeFactoryQt
-<img width="1115" height="789" alt="image" src="https://github.com/user-attachments/assets/9256dfa9-f95f-4e15-8ed1-ef4693823c0c" />
+<img width="1114" height="788" alt="image" src="https://github.com/user-attachments/assets/2f74bfc0-a3a7-475a-9e73-bfbc1d18ad81" />
+
 
 
 > ⚠️ **Note:** Changelogs: https://github.com/lacojim/FreeFactoryQT/blob/main/CHANGELOG.md
