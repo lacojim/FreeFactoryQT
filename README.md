@@ -1,3 +1,5 @@
+<img width="836" height="470" alt="image" src="https://github.com/user-attachments/assets/3c8a09d2-1df2-4b8a-913a-a5e8a70b4c62" />
+
 ![image](https://github.com/user-attachments/assets/9cca7be8-736b-4768-8cd6-79cbd008605a)
 # FreeFactoryQt
 <img width="1114" height="788" alt="image" src="https://github.com/user-attachments/assets/2f74bfc0-a3a7-475a-9e73-bfbc1d18ad81" />
