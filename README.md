@@ -60,7 +60,7 @@ Build and edit Factories from the Qt desktop interface, without giving up direct
 <img width="1110" height="779" alt="Drag-and-drop and batch conversion" src="https://github.com/user-attachments/assets/660c050e-b06b-4ce2-910a-7a9848ad9fa4" />
 
 <!-- SCREENSHOT: Factory presets and codec configuration — replace/update the existing image below -->
-<img width="1100" height="748" alt="FFmpeg presets and Factory Builder" src="https://github.com/user-attachments/assets/b28ab8c8-06b0-4b5e-994d-d1f284b6cb8b" />
+<img width="1113" height="786" alt="image" src="https://github.com/user-attachments/assets/74aa4ce0-d276-445d-92e8-3b3f85b35900" />
 
 <!-- SCREENSHOT: Editable Factory advanced settings — replace/update the existing image below -->
 <img width="1110" height="777" alt="Advanced Factory options" src="https://github.com/user-attachments/assets/43a0d33a-c946-442f-8321-831088416e29" />
